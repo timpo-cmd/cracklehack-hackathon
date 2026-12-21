@@ -14,6 +14,8 @@ import { respond } from "../domain/personality";
 import { useText } from "../app/shared";
 import { PocketIcon } from "./PocketArt";
 import PocketPlant from "./PocketPlant";
+import Backdrop from "./Backdrop";
+import { useDaylight } from "../app/daylight";
 import GardenPairs from "./GardenPairs";
 import Icon from "../app/Icon";
 import Garden, { DemoTools } from "./Garden";
@@ -93,6 +95,7 @@ const careActions = {
 export default function PocketHome() {
   const { save, mode, error } = useGame();
   const { t, w, p } = useText();
+  const phase = useDaylight(save, mode === "demo");
   const [sheet, setSheet] = useState<Sheet | null>(null);
   const [preview, setPreview] = useState(-1);
   const [reaction, setReaction] = useState(0);
@@ -186,11 +189,14 @@ export default function PocketHome() {
       <main
         className="plantScreen"
         data-room={plant?.room}
+        data-light={phase}
         aria-label={w("home")}
       >
+        <Backdrop phase={phase} />
         {!save || seedSource === save.plant.id ? (
           <Nursery
             key={save?.plant.id ?? "new"}
+            phase={phase}
             onSettings={() => setSheet("settings")}
             onBack={() => setSeedSource(null)}
           />
@@ -272,6 +278,7 @@ export default function PocketHome() {
                       : undefined
                   }
                   reaction={reaction}
+                  phase={phase}
                 />
               </button>
               <div className="careToast" role="status">

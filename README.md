@@ -71,3 +71,7 @@ Die Daten gehören zum jeweiligen Browserprofil und zur Adresse einschliesslich 
 - [Verbindliche Spezifikation](ROOTKIN_MASTER_SPEC.md)
 
 Real Roots zählt virtuelle Meilensteine. Finanzierte Projekte und bestätigte Massnahmen stehen bei null. Entwicklung und Vorführung benötigen weder ein Konto noch einen API-Schlüssel.
+
+## Studio pictures
+
+The room, pots and plants in `public/studio` are rendered from the 3D models in `tools/studio`. The room follows the local time of day (`src/app/daylight.ts`). To render them again, start `npx vite --config tools/studio/vite.config.ts` and run, for example, `node tools/studio/render.mjs room wide`, `room tall`, `pots` or `plants all`.

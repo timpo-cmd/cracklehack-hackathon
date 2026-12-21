@@ -1,6 +1,6 @@
 // Rootkin offline cache: pages network-first, hashed assets cache-first.
-const CACHE = "rootkin-v2";
-const CORE = ["/", "/manifest.webmanifest", "/mark.svg", "/icon-192.png", "/icon-512.png", "/plant-room.png", "/studio-wall.svg", "/studio-table.svg"];
+const CACHE = "rootkin-v3";
+const CORE = ["/", "/manifest.webmanifest", "/mark.svg", "/icon-192.png", "/icon-512.png"];
 self.addEventListener("install", (event) => {
   event.waitUntil(caches.open(CACHE).then((c) => c.addAll(CORE)).then(() => self.skipWaiting()));
 });

@@ -1,3 +1,4 @@
+import { phaseAt } from "../app/daylight";
 import { describe, it, expect } from "vitest";
 import {
   createPlant,
@@ -291,4 +292,24 @@ it("imports older gardens and awards one pairs bonus per local day within the XP
   s = act(s, { type: "pairs", moves: 6 }, now + D);
   expect(s.progression.xp).toBe(75);
   expect(s.progression.pairGame.bestMoves).toBe(4);
+});
+
+describe("daylight", () => {
+  const at = (iso: string, zone = "Europe/Berlin", side?: "north" | "south") =>
+    phaseAt(Date.parse(iso), zone, side);
+  it("follows the clock through a day", () => {
+    const seen = [3, 5, 8, 10, 13, 16, 19, 23].map((h) =>
+      at(`2026-03-20T${String(h - 1).padStart(2, "0")}:00:00Z`),
+    );
+    expect(seen[0]).toBe("night");
+    expect(seen.at(-1)).toBe("night");
+    expect(at("2026-03-20T11:15:00Z")).toBe("noon");
+  });
+  it("knows long summer evenings, short winter days and time zones", () => {
+    expect(at("2026-06-21T18:30:00Z")).not.toBe("night");
+    expect(at("2026-12-21T18:30:00Z")).toBe("night");
+    expect(at("2026-12-21T07:15:00Z")).toBe("dawn");
+    expect(at("2026-12-21T18:30:00Z", "America/Los_Angeles")).toBe("forenoon");
+    expect(at("2026-12-21T08:30:00Z", "Australia/Sydney", "south")).toBe("golden");
+  });
 });

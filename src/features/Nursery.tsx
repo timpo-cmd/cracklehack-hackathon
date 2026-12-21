@@ -10,8 +10,8 @@ import {
 import { start, useGame } from "../store/gameStore";
 import { useText } from "../app/shared";
 import Icon from "../app/Icon";
-import PocketPlant from "./PocketPlant";
-import { CrownBadge } from "./RescueCrown";
+import PocketPlant, { CrownBadge } from "./PocketPlant";
+import type { Phase } from "../app/daylight";
 
 const filters = ["all", "EW", "CR", "EN", "VU"] as const;
 
@@ -27,9 +27,11 @@ export function StatusBadge({ status }: { status: RedList }) {
 export default function Nursery({
   onSettings,
   onBack,
+  phase,
 }: {
   onSettings: () => void;
   onBack: () => void;
+  phase: Phase;
 }) {
   const [species, select] = useState<Species>("wollemia");
   const [filter, setFilter] = useState<(typeof filters)[number]>("all");
@@ -71,6 +73,7 @@ export default function Nursery({
             pot="clay"
             saucer={false}
             reaction={0}
+            phase={phase}
           />
         </div>
       </div>

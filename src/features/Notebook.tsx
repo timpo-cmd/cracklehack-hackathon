@@ -15,13 +15,12 @@ import {
   milestones,
   type Milestone,
 } from "../domain/catalog";
-import { CrownBadge } from "./RescueCrown";
 import { StatusBadge } from "./Nursery";
 import { useGame, dispatch } from "../store/gameStore";
 import { level } from "../domain/engine";
 import { climate } from "../domain/time";
 import Icon from "../app/Icon";
-import PocketPlant from "./PocketPlant";
+import PocketPlant, { CrownBadge } from "./PocketPlant";
 export function Lab() {
   const s = useGame().save,
     { t } = useText(),

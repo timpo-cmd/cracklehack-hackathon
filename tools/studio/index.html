@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Studio renderer</title>
+<script type="module">
+import { room } from "./room.js";
+Object.assign(window, { room });
+try { const s = await import("./sprites.js"); Object.assign(window, s); } catch (e) { console.warn(String(e)); }
+window.ready = true;
+</script>

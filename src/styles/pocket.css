@@ -858,7 +858,7 @@
   width: min(100%, 84px);
   aspect-ratio: 1;
 }
-.packetArt svg {
+.packetArt :is(svg, img) {
   width: 100%;
   height: 100%;
 }
@@ -1127,16 +1127,18 @@
 }
 .shopHabitat {
   position: relative;
-  height: clamp(140px, 23svh, 205px);
+  height: clamp(170px, 27svh, 230px);
   border-radius: 18px;
   overflow: hidden;
-  background: linear-gradient(#f0f7de 66%, #b0ce9c 66%);
+  background: #cfc8b8 url("/studio/wide-forenoon.webp") 62% 68% / 210% auto;
 }
 .shopHabitat.cottage {
-  background: linear-gradient(#f7e2d5 66%, #abbe8e 66%);
+  background-color: #ffdcc4;
+  background-blend-mode: multiply;
 }
 .shopHabitat.window {
-  background: linear-gradient(#fff0ca 66%, #b5cd93 66%);
+  background-color: #f7f0bd;
+  background-blend-mode: multiply;
 }
 .sheetBody .sectionHeading {
   margin: 15px 0 9px;
@@ -1415,7 +1417,7 @@
   display: grid;
   place-items: center;
 }
-.missionArt svg {
+.missionArt :is(svg, img) {
   width: 84px;
   height: 84px;
 }
@@ -1739,7 +1741,7 @@
 .herbCard.pressed .herbArt {
   filter: none;
 }
-.herbArt svg {
+.herbArt :is(svg, img) {
   width: 100%;
   height: 100%;
 }
@@ -1936,32 +1938,104 @@
 .missionRow .unlockCard .rewardIcon {
   display: none;
 }
+.missionRow .unlockCard {
+  flex-wrap: wrap;
+  gap: 4px 10px;
+}
+.missionRow .unlockCard > span {
+  flex: 1 1 70px;
+  min-width: 0;
+}
 .missionRow .unlockCard strong {
   flex: none;
 }
 
-/* ===== Studio theme: sunlit wall, sage table, soft white cards ===== */
+/* ===== Studio theme: a real room, lit through the side window ===== */
 .plantScreen {
-  --paper: #fbfbf8;
-  --shadow: inset 0 1px 0 #fff, 5px 8px 9px -1px #2b30265c, 1px 2px 3px #2b302633;
-  color: #1f201c;
-  background: #dedbd7 url("/studio-wall.svg") 50% 100% / cover no-repeat;
-}
-/* The wall, with window light painted in, ends behind the table top. */
-.plantScreen[data-room="glasshouse"],
-.plantScreen:not([data-room]) {
-  background:
-    url("/studio-wall.svg") 50% 0 / auto 64% no-repeat,
-    #dedbd7;
+  --paper: #fdfaf4;
+  --card: #fdfaf4e0;
+  --shadow: inset 0 1px 0 #ffffffb0, 0 10px 24px -6px #2b221859, 0 2px 5px #2b22182e;
+  --ink: #26231d;
+  --ink-soft: #4a463d;
+  --halo: #fff8;
+  color: #26231d;
+  background: #b9b3a4;
 }
 .plantScreen::before {
-  top: 59%;
-  bottom: 0;
-  left: 0;
+  display: none;
+}
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+.backdrop img {
+  position: absolute;
+  inset: 0;
   width: 100%;
-  border-radius: 50% 50% 0 0 / 16px 16px 0 0;
-  background: #aab398 url("/studio-table.svg") 50% 0 / cover no-repeat;
-  box-shadow: 0 -1px 1px #ffffff80;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 34%;
+  filter: contrast(1.07) saturate(1.22);
+}
+.backdrop picture + picture img {
+  animation: daylight 2.5s ease-in-out;
+}
+@keyframes daylight {
+  from {
+    opacity: 0;
+  }
+}
+@media (min-width: 780px), (min-width: 600px) and (max-height: 520px) {
+  .backdrop img {
+    object-position: 30% 59%;
+  }
+}
+/* Other rooms wash the walls in their own colour. */
+.plantScreen[data-room="cottage"] .backdrop::after,
+.plantScreen[data-room="window"] .backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  mix-blend-mode: multiply;
+  background: #ffdcc4;
+}
+.plantScreen[data-room="window"] .backdrop::after {
+  background: #f7f0bd;
+}
+/* The plant takes on the colour of the hour. */
+.plantScreen .pocketPlant {
+  filter: var(--tint, none);
+  transition: filter 2.5s;
+}
+.plantScreen[data-light="dawn"] {
+  --tint: brightness(0.7) saturate(0.82) sepia(0.12) hue-rotate(-12deg);
+}
+.plantScreen[data-light="morning"] {
+  --tint: brightness(0.98) sepia(0.1);
+}
+.plantScreen[data-light="afternoon"] {
+  --tint: sepia(0.12) saturate(1.05);
+}
+.plantScreen[data-light="golden"] {
+  --tint: brightness(0.92) sepia(0.28) saturate(1.2) hue-rotate(-6deg);
+}
+.plantScreen[data-light="dusk"] {
+  --tint: brightness(0.6) sepia(0.22) saturate(0.95) hue-rotate(-10deg);
+}
+.plantScreen[data-light="night"] {
+  --tint: brightness(0.55) saturate(0.85);
+}
+.plantScreen:is([data-light="dawn"], [data-light="dusk"], [data-light="night"]) {
+  --ink: #fff7ea;
+  --ink-soft: #efe3d0;
+  --halo: #0008;
+  --card: #f3ebddd9;
+}
+.plantScreen[data-light="night"] {
+  --card: #e9dfcfd1;
 }
 .plantScreen .meadow::before,
 .seedCompanion::before {
@@ -1969,15 +2043,23 @@
 }
 .plantTitle,
 .seedHabitat .plantTitle {
-  color: #1d1e1b;
+  color: var(--ink);
+  text-shadow: 0 0 18px var(--halo);
   letter-spacing: -0.03em;
 }
 .plantHeading p,
 .rescueLead {
-  color: #3d3f38;
+  color: var(--ink-soft);
+  text-shadow: 0 0 5px var(--halo), 0 0 14px var(--halo);
 }
 .pocketPlant {
   filter: none;
+}
+.crownBadge {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
 }
 
 /* Cards */
@@ -1987,10 +2069,12 @@
 .actionTray,
 .plantScreen .vitals button,
 .plantForm {
-  background: linear-gradient(180deg, #fdfdfb, #f4f4f0);
-  border: 1px solid #ffffffd9;
+  background: var(--card);
+  border: 1px solid #ffffff8c;
   box-shadow: var(--shadow);
-  color: #1f201c;
+  -webkit-backdrop-filter: blur(16px) saturate(1.2);
+  backdrop-filter: blur(16px) saturate(1.2);
+  color: #26231d;
 }
 .scoreRow button:hover:not(:disabled),
 .plantScreen .unlockCard:hover:not(:disabled),
@@ -2029,17 +2113,6 @@
 .toyAction svg {
   filter: drop-shadow(1px 3px 2px #28301f3d);
 }
-/* The window light also crosses the action card. */
-.actionTray {
-  background: linear-gradient(
-    222deg,
-    #dfdddb 0%,
-    #e6e4e2 36%,
-    #fbfaf8 39%,
-    #fbfaf8 78%,
-    #e9e8e5 82%
-  );
-}
 .vitals svg {
   border-radius: 0;
 }
@@ -2060,9 +2133,4 @@
 .rescueKicker {
   background: #fdfdfb;
   box-shadow: var(--shadow);
-}
-@media (max-width: 760px) {
-  .plantScreen::before {
-    top: 41%;
-  }
 }

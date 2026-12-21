@@ -17,8 +17,7 @@ import {
 } from "../store/collection";
 import { useText } from "../app/shared";
 import Icon from "../app/Icon";
-import PocketPlant from "./PocketPlant";
-import { CrownBadge } from "./RescueCrown";
+import PocketPlant, { CrownBadge } from "./PocketPlant";
 import { StatusBadge } from "./Nursery";
 
 // ---------- Herbarium ----------
