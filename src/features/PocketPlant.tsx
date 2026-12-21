@@ -2,13 +2,19 @@ import { useId } from "react";
 import type { Species } from "../domain/catalog";
 import { RescueCrown, rescueTop } from "./RescueCrown";
 
-const clay = ["#e8b083", "#c98656", "#8a4f30"];
+const clay = ["#e2ab74", "#c98a56", "#8f5732"];
 const glazes: Record<string, string[]> = {
   clay,
   sage: ["#e1e9d3", "#a9bd9c", "#66806a"],
   cream: ["#f7f0e0", "#dccdb0", "#a3916f"],
   "terracotta-glazed": ["#f2a77c", "#d27a50", "#93452f"],
 };
+const potBody =
+  "M106 246C108 266 114 288 121 303Q126 314 142 317Q160 319.5 178 317Q195 314 200 303C207 288 212 266 214 246Z";
+const potRim =
+  "M99 231Q99 224 160 219Q221 224 221 231L220.5 246Q219 251 212 252.5Q160 262 108 252.5Q101 251 99.5 246Z";
+const soilShape =
+  "M107 234Q113 229 124 229.5Q133 226 143 227.5Q153 224.5 164 226.5Q175 225 185 228Q197 227 205 230Q212 232 213 234Q206 241 160 242Q114 241 107 234Z";
 const leafShape =
   "M0 0C4-15 14-26 28-28Q34-32 40-30Q49-33 62-33C59-22 52-9 40-5Q36-1 29-2Q17 5 0 0Z";
 const basilLeaves = [
@@ -202,6 +208,7 @@ export default function PocketPlant({
   const id = useId(),
     glaze = glazes[pot] ?? clay;
   const paint = (part: string) => `url(#${id}${part})`;
+  const line = pot === "clay" ? "#4a3222" : glaze[2];
   const rescue = rescueTop(species, growth) !== null;
   const top =
     rescueTop(species, growth) ??
@@ -227,10 +234,10 @@ export default function PocketPlant({
           <stop offset="1" stopColor="#8ba951" />
         </radialGradient>
         <linearGradient id={id + "pot"} x2="1" y2=".12">
-          <stop stopColor={glaze[2]} />
-          <stop offset=".16" stopColor={glaze[1]} />
-          <stop offset=".36" stopColor={glaze[0]} />
-          <stop offset=".64" stopColor={glaze[1]} />
+          <stop stopColor={glaze[1]} />
+          <stop offset=".2" stopColor={glaze[0]} />
+          <stop offset=".5" stopColor={glaze[0]} />
+          <stop offset=".78" stopColor={glaze[1]} />
           <stop offset="1" stopColor={glaze[2]} />
         </linearGradient>
         <linearGradient id={id + "depth"} x2="0" y2="1">
@@ -239,10 +246,10 @@ export default function PocketPlant({
           <stop offset="1" stopColor="#2a160a" stopOpacity=".28" />
         </linearGradient>
         <linearGradient id={id + "rim"} x2="1" y2=".1">
-          <stop stopColor={glaze[2]} />
-          <stop offset=".2" stopColor={glaze[1]} />
-          <stop offset=".42" stopColor={glaze[0]} />
-          <stop offset=".75" stopColor={glaze[1]} />
+          <stop stopColor={glaze[1]} />
+          <stop offset=".14" stopColor={glaze[0]} />
+          <stop offset=".6" stopColor={glaze[0]} />
+          <stop offset=".85" stopColor={glaze[1]} />
           <stop offset="1" stopColor={glaze[2]} />
         </linearGradient>
         <radialGradient id={id + "mouth"} cy=".7" r=".7">
@@ -259,6 +266,22 @@ export default function PocketPlant({
         </filter>
         <filter id={id + "soft2"} x="-20%" y="-60%" width="140%" height="220%">
           <feGaussianBlur stdDeviation="1.6" />
+        </filter>
+
+        <filter id={id + "soft1"} x="-20%" y="-40%" width="140%" height="180%">
+          <feGaussianBlur stdDeviation=".8" />
+        </filter>
+        <filter id={id + "clayGrain"} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="fractalNoise" baseFrequency=".22" numOctaves="4" seed="3" />
+          <feColorMatrix values="0 0 0 0 .32  0 0 0 0 .16  0 0 0 0 .07  1.5 0 0 0 -.62" />
+          <feComposite in2="SourceAlpha" operator="in" />
+        </filter>
+        <filter id={id + "soilGrain"} x="0" y="0" width="100%" height="100%">
+          <feTurbulence type="turbulence" baseFrequency=".28 .42" numOctaves="3" seed="6" result="n" />
+          <feDiffuseLighting in="n" surfaceScale="5" lightingColor="#8a6248">
+            <feDistantLight azimuth="215" elevation="42" />
+          </feDiffuseLighting>
+          <feComposite in2="SourceAlpha" operator="in" />
         </filter>
 
         <linearGradient id={id + "lustre"} x2=".4" y2="1">
@@ -287,83 +310,83 @@ export default function PocketPlant({
           />
         </g>
       </defs>
-      {/* Sunlight comes from the upper left: a long, soft shadow falls right. */}
+      {/* Low sun from the left: a crisp shadow falls to the right. */}
       <path
-        d="M114 304Q160 318 208 304L318 326Q262 352 150 340Z"
-        fill="#28321f"
-        opacity=".3"
-        filter={paint("soft")}
+        d="M128 313C150 326 172 325 196 332C226 340 282 337 304 328C326 319 326 307 298 303C268 298 232 299 204 303Z"
+        fill="#38422f"
+        opacity=".62"
+        filter={paint("soft2")}
       />
       <ellipse
-        cx="161"
-        cy="312"
-        rx="50"
-        ry="6"
+        cx="163"
+        cy="316"
+        rx="40"
+        ry="5"
         fill="#1f2a18"
-        opacity=".35"
-        filter={paint("soft")}
+        opacity=".55"
+        filter={paint("soft2")}
       />
       {saucer && (
         <g>
-          <path d="M99 306q60-13 122 0l-5 7q-55 13-112 0Z" fill={paint("rim")} />
-          <ellipse cx="160" cy="305" rx="61" ry="7" fill={glaze[0]} opacity=".7" />
+          <path d="M99 311q60-13 122 0l-5 7q-55 13-112 0Z" fill={paint("rim")} />
+          <ellipse cx="160" cy="310" rx="61" ry="7" fill={glaze[0]} opacity=".7" />
         </g>
       )}
       <g strokeLinejoin="round" strokeLinecap="round">
-        <path
-          d="M106 237Q109 263 119 295Q123 309 139 311Q159 315 182 311Q198 308 202 295L215 237Z"
-          fill={paint("pot")}
-        />
-        <path
-          d="M106 237Q109 263 119 295Q123 309 139 311Q159 315 182 311Q198 308 202 295L215 237Z"
-          fill={paint("depth")}
-        />
-        <path
-          d="M108 252Q160 264 213 252L212 258Q160 271 109 258Z"
-          fill="#3a1f10"
-          opacity=".22"
-          filter={paint("soft2")}
-        />
-        <path
-          d="M124 262q3 18 9 32"
-          fill="none"
-          stroke="#fff4e4"
-          opacity=".32"
-          strokeWidth="6"
-          filter={paint("soft2")}
-        />
-        <g
-          transform="translate(162 282)"
-          fill="none"
-          stroke={glaze[2]}
-          opacity=".55"
-          strokeWidth="1.8"
-        >
-          <path d="M0 7Q1 1 0-2Q-9 0-12-8Q-2-10 0-2Q2-13 12-13Q12-3 1-2M-7 10Q0 13 7 9" />
+        <clipPath id={id + "bodyClip"}>
+          <path d={potBody} />
+        </clipPath>
+        <path d={potBody} fill={paint("pot")} />
+        <path d={potBody} fill={paint("depth")} />
+        <g clipPath={paint("bodyClip")}>
+          {/* The rim throws a slanting shadow across the sunlit side. */}
+          <path
+            d="M100 240H222V258Q196 264 164 263Q140 270 128 284Q118 268 104 258Z"
+            fill="#4a2410"
+            opacity=".34"
+            filter={paint("soft1")}
+          />
+          <path
+            d="M218 250Q212 292 196 322H232V250Z"
+            fill="#4a2410"
+            opacity=".3"
+            filter={paint("soft")}
+          />
         </g>
+        <g
+          transform="translate(162 283)"
+          fill="none"
+          stroke={line}
+          opacity=".88"
+          strokeWidth="2"
+        >
+          <path d="M0 6Q1 1 0-3Q-10 0-12.5-8Q-3-11 0-3Q2-14 12.5-14.5Q12-4 0-3M-7 10Q0 13.5 7.5 8.5" />
+        </g>
+        <path d={potRim} fill={paint("rim")} />
         <path
-          d="M99 230Q101 218 159 218Q219 218 222 230L221 243Q220 252 159 254Q100 252 99 243Z"
-          fill={paint("rim")}
-        />
-        <path
-          d="M100 236Q160 246 221 236"
+          d="M99 233Q104 246 160 246Q216 246 221 233"
           fill="none"
           stroke="#fff3e2"
-          opacity=".35"
-          strokeWidth="2"
+          opacity=".3"
+          strokeWidth="1.6"
+          filter={paint("soft1")}
         />
-        <ellipse cx="160" cy="230" rx="56" ry="9.5" fill={paint("mouth")} />
-        <ellipse cx="160" cy="231.5" rx="51" ry="7.4" fill={paint("soil")} />
-        {[118, 127, 139, 150, 166, 178, 190, 201].map((x, i) => (
-          <ellipse
-            key={x}
-            cx={x}
-            cy={231 + (i % 3) - 1}
-            rx={i % 3 ? 1.8 : 3}
-            ry={i % 3 ? 1.1 : 1.8}
-            fill={i % 3 ? "#5a3f2c" : "#c9a27d"}
-            opacity=".85"
-          />
+        <path d={potBody + potRim} filter={paint("clayGrain")} opacity=".5" />
+        <ellipse cx="160" cy="231" rx="60.5" ry="12.6" fill={glaze[0]} />
+        <ellipse cx="160" cy="231.4" rx="56" ry="10.8" fill={paint("mouth")} />
+        <path d={soilShape} fill={paint("soil")} />
+        <path d={soilShape} filter={paint("soilGrain")} />
+        {[
+          [122, 235, 4.2],
+          [151, 231, 4],
+          [181, 235.5, 3.8],
+          [198, 233, 4],
+        ].map(([x, y, r]) => (
+          <g key={x}>
+            <ellipse cx={x + 1} cy={y + 1.3} rx={r} ry={r * 0.6} fill="#160d07" opacity=".6" />
+            <ellipse cx={x} cy={y} rx={r} ry={r * 0.62} fill="#b98258" />
+            <ellipse cx={x - 1} cy={y - 0.9} rx={r * 0.5} ry={r * 0.24} fill="#ecc39c" />
+          </g>
         ))}
         <g key={reaction} className={reaction ? "plantBounce" : undefined}>
           <g className="plantSway">

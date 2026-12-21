@@ -3,22 +3,109 @@ import type { Species } from "../domain/catalog";
 
 const frame = "/plant-room.png";
 const icons = {
-  Water: [376, 656, 75, 75],
-  Nourish: [477, 656, 75, 75],
-  Pet: [578, 656, 75, 75],
-  Play: [376, 771, 75, 75],
-  Backpack: [477, 771, 75, 75],
-  Shop: [578, 771, 75, 75],
-  drop: [382, 333, 24, 31],
-  sun: [481, 331, 32, 34],
-  heart: [577, 334, 30, 28],
   seed: [588, 247, 28, 28],
   flame: [585, 281, 20, 23],
   target: [559, 613, 23, 22],
 } as const;
 
-export function PocketIcon({ name }: { name: keyof typeof icons }) {
-  const [x, y, w, h] = icons[name];
+// Line icons on soft discs, drawn in a 64-unit frame.
+const ink = "#33302b";
+const discs = {
+  Water: "#a9d3ea",
+  Nourish: "#a3b978",
+  Pet: "#dd7f88",
+  Play: "#ead78f",
+  Backpack: "#ecd592",
+  Shop: "#a3b978",
+} as const;
+const drawn = {
+  Water: (
+    <>
+      <path d="M24 26H42V43Q42 46 39 46H27Q24 46 24 43Z" fill="#d3e9f4" />
+      <path d="M24 39L13 27M10 29L16 23M42 29Q51 28 50 36Q49 42 42 41M26 26Q33 18 40 26" fill="none" />
+    </>
+  ),
+  Nourish: (
+    <>
+      <path d="M21 17H43L41 22Q45 32 42 47H22Q19 32 23 22Z" fill="#e6c98f" />
+      <path d="M23 22H41" fill="none" />
+      <path d="M25 28H39V41H25Z" fill="#f6ecd2" strokeWidth="1.4" />
+      <path d="M32 39Q31 34 36 30Q38 36 32 39Q27 37 27 32Q32 33 32 39Z" fill="#6f9a4c" strokeWidth="1.4" />
+    </>
+  ),
+  Pet: (
+    <>
+      <path d="M32 31C20 23 24 14 32 19C40 14 44 23 32 31Z" fill="#f0a3a6" />
+      <path d="M13 40Q20 34 27 38H34Q38 39 35 42H28M35 42L46 36Q51 35 49 39L38 48Q34 50 28 48L13 47" fill="none" />
+    </>
+  ),
+  Play: (
+    <>
+      <path d="M21 23Q26 21 29 24H35Q38 21 43 23Q49 27 50 41Q49 47 44 44L38 38H26L20 44Q15 47 14 41Q15 27 21 23Z" fill="#f7f4ec" />
+      <path d="M23 28V34M20 31H26" fill="none" />
+      <circle cx="39" cy="33" r="1.5" fill="#d9756f" strokeWidth="1" />
+      <circle cx="43" cy="29" r="1.5" fill="#7fa3cf" strokeWidth="1" />
+    </>
+  ),
+  Backpack: (
+    <>
+      <path d="M27 19Q27 13 32 13Q37 13 37 19" fill="none" />
+      <path d="M44 32Q49 32 49 38V44H44M20 32Q15 32 15 38V44H20" fill="#c9743a" />
+      <path d="M20 27Q20 18 28 18H36Q44 18 44 27V45Q44 48 41 48H23Q20 48 20 45Z" fill="#e58e4c" />
+      <path d="M20 28L32 36L44 28" fill="none" />
+      <circle cx="32" cy="35" r="2.6" fill="#f7dfb0" strokeWidth="1.4" />
+    </>
+  ),
+  Shop: (
+    <>
+      <path d="M18 29H46V47H18Z" fill="#f4eee0" />
+      <path d="M18 17H46L50 28Q46.5 33 43 28Q39.5 33 36 28Q32 33 28.5 28Q25 33 21 28Q17.5 33 14 28Z" fill="#f7f1e8" />
+      <path d="M25 17H32V29Q30 31 28 28H21ZM39 17H46L50 28Q46 32 43 28H36Z" fill="#d2605c" strokeWidth="1" />
+      <path d="M22 35H31V42H22ZM35 35H42V47H35Z" fill="#a9cfe0" strokeWidth="1.4" />
+    </>
+  ),
+  drop: (
+    <>
+      <path d="M32 6C27 20 15 28 15 41A17 17 0 0 0 49 41C49 28 37 20 32 6Z" fill="#6f9fd8" stroke="#4674ad" />
+      <path d="M22 40Q22 49 30 52" fill="none" stroke="#d6e8fa" strokeWidth="4" />
+    </>
+  ),
+  sun: (
+    <>
+      <path d="M32 6V13M32 51V58M6 32H13M51 32H58M13.6 13.6L18.6 18.6M45.4 45.4L50.4 50.4M50.4 13.6L45.4 18.6M18.6 45.4L13.6 50.4" fill="none" stroke="#d99b3c" strokeWidth="6" />
+      <circle cx="32" cy="32" r="13" fill="#f0b956" stroke="#d99b3c" />
+    </>
+  ),
+  heart: (
+    <>
+      <path d="M32 55C4 36 9 12 23 12Q29 12 32 19Q35 12 41 12C55 12 60 36 32 55Z" fill="#d9625f" stroke="#b34745" />
+      <path d="M17 28Q17 19 24 19" fill="none" stroke="#f7c3bd" strokeWidth="4" />
+    </>
+  ),
+};
+
+export function PocketIcon({
+  name,
+}: {
+  name: keyof typeof icons | keyof typeof drawn;
+}) {
+  if (name in drawn) {
+    const disc = discs[name as keyof typeof discs];
+    return (
+      <svg aria-hidden="true" viewBox="0 0 64 64" className="pocketIcon">
+        {disc && <circle cx="32" cy="32" r="32" fill={disc} />}
+        <g
+          stroke={ink}
+          strokeWidth="2"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        >
+          {drawn[name as keyof typeof drawn]}
+        </g>
+      </svg>
+    );
+  }
+  const [x, y, w, h] = icons[name as keyof typeof icons];
   return (
     <svg
       aria-hidden="true"

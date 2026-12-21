@@ -1943,47 +1943,25 @@
 /* ===== Studio theme: sunlit wall, sage table, soft white cards ===== */
 .plantScreen {
   --paper: #fbfbf8;
-  --shadow: inset 0 1px 0 #fff, 0 10px 22px #28301f24, 0 2px 5px #28301f1a;
+  --shadow: inset 0 1px 0 #fff, 5px 8px 9px -1px #2b30265c, 1px 2px 3px #2b302633;
   color: #1f201c;
-  background:
-    radial-gradient(ellipse 60% 50% at 18% 30%, #fffdf6aa, transparent 70%),
-    linear-gradient(180deg, #d9d9d3 0%, #e2e2dc 38%, #dcdcd6 62%);
+  background: #dedbd7 url("/studio-wall.svg") 50% 100% / cover no-repeat;
 }
-/* The table top */
+/* The wall, with window light painted in, ends behind the table top. */
+.plantScreen[data-room="glasshouse"],
+.plantScreen:not([data-room]) {
+  background:
+    url("/studio-wall.svg") 50% 0 / auto 64% no-repeat,
+    #dedbd7;
+}
 .plantScreen::before {
-  top: 61%;
+  top: 59%;
   bottom: 0;
   left: 0;
   width: 100%;
-  border-radius: 0;
-  background:
-    radial-gradient(ellipse 45% 35% at 22% 30%, #e8efd6bb, transparent 70%),
-    linear-gradient(180deg, #c3cab6 0%, #aab39d 30%, #8c977f 100%);
-  box-shadow: 0 -1px 0 #ffffffaa, 0 -14px 30px -18px #0000002e;
-}
-/* Diagonal window light across wall and table */
-.plantScreen::after {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  inset: -10% -20%;
-  pointer-events: none;
-  background: linear-gradient(
-    118deg,
-    transparent 8%,
-    #fffef3e6 14%,
-    #fffef3e6 22%,
-    transparent 27%,
-    transparent 34%,
-    #fffef3cc 39%,
-    #fffef3cc 47%,
-    transparent 52%,
-    transparent 62%,
-    #2a2f2010 66%,
-    #2a2f2010 80%,
-    transparent 86%
-  );
-  filter: blur(14px);
+  border-radius: 50% 50% 0 0 / 16px 16px 0 0;
+  background: #aab398 url("/studio-table.svg") 50% 0 / cover no-repeat;
+  box-shadow: 0 -1px 1px #ffffff80;
 }
 .plantScreen .meadow::before,
 .seedCompanion::before {
@@ -2038,7 +2016,7 @@
   background: #2f3568;
 }
 .xpTrack i {
-  background: linear-gradient(90deg, #5d8fd0, #e0a04c 55%, #8fc06a);
+  background: linear-gradient(90deg, #6b78c4, #dd9a4e 28%, #8fba62);
 }
 .plantScreen .questTab {
   background: linear-gradient(180deg, #f0c995, #e2b37a);
@@ -2049,7 +2027,21 @@
   background: #f7e3c4;
 }
 .toyAction svg {
-  filter: saturate(0.62) brightness(1.06) drop-shadow(0 3px 5px #28301f22);
+  filter: drop-shadow(1px 3px 2px #28301f3d);
+}
+/* The window light also crosses the action card. */
+.actionTray {
+  background: linear-gradient(
+    222deg,
+    #dfdddb 0%,
+    #e6e4e2 36%,
+    #fbfaf8 39%,
+    #fbfaf8 78%,
+    #e9e8e5 82%
+  );
+}
+.vitals svg {
+  border-radius: 0;
 }
 .toyAction b {
   color: #1f201c;

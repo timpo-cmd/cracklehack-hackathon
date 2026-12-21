@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="2048" height="460" viewBox="0 0 2048 460" preserveAspectRatio="xMidYMin slice">
+  <defs>
+    <linearGradient id="top" x2="0" y2="1"><stop stop-color="#bcc3a5"/><stop offset=".45" stop-color="#ccd2ae"/><stop offset="1" stop-color="#b9c1a0"/></linearGradient>
+    <linearGradient id="shade" x2="1" y2=".3"><stop stop-color="#87917c"/><stop offset="1" stop-color="#69756b"/></linearGradient>
+    <filter id="edge" x="-10%" y="-20%" width="120%" height="140%"><feGaussianBlur stdDeviation="13"/></filter>
+    <filter id="grain" x="0" y="0" width="100%" height="100%">
+      <feTurbulence type="fractalNoise" baseFrequency=".006 .05" numOctaves="4" seed="4"/>
+      <feColorMatrix values="0 0 0 0 .2  0 0 0 0 .24  0 0 0 0 .17  .9 0 0 0 -.34"/>
+    </filter>
+  </defs>
+  <rect width="2048" height="460" fill="url(#top)"/>
+  <path d="M-40-30H330L110 56L-40 108Z" fill="#7f8a74" opacity=".75" filter="url(#edge)"/>
+  <path d="M-40 262C250 318 420 296 640 372C900 452 1180 470 1330 520H-40Z" fill="url(#shade)" opacity=".85" filter="url(#edge)"/>
+  <path d="M1590-40L2100-40V520H1500C1390 400 1180 330 850 236C1160 250 1420 230 1700 90Z" fill="url(#shade)" opacity=".8" filter="url(#edge)"/>
+  <rect width="2048" height="460" filter="url(#grain)" opacity=".3"/>
+  <g fill="none" stroke="#f3f5e4" stroke-width="1.8" stroke-linecap="round" opacity=".6">
+    <path d="M66 276q70 42 118 72q50 34 40 62M324 262q8 40 0 74M1240 252q40-26 92-40M1130 288l10 6M960 200l34 5M112 100l12 3M1600 330q50-12 90-8M560 446l8 6"/>
+  </g>
+</svg>

@@ -1296,32 +1296,40 @@ function Brighamia({ look, g, bloom }: { look: Look; g: G; bloom: boolean }) {
   );
 }
 
+const cotyledon = "M0 0C2-11 13-23 37-24C36-10 22 5 0 0Z";
 function Seedling({ look, g }: { look: Look; g: G }) {
   return (
     <g>
       <path
-        d="M0 0C1-6-1-12 0-18"
-        stroke={tint(look.leaf, -0.2)}
-        strokeWidth="2.2"
-        fill="none"
-        strokeLinecap="round"
+        d="M-1.6 6C-.6 0-1-4-1.2-8L1.6-8C1.2-3 1.4 1 2 6Z"
+        fill={tint(look.leaf, 0.08)}
+        stroke={tint(look.dark, -0.2)}
+        strokeWidth=".4"
       />
-      <g transform="translate(0 -17) rotate(-62)">
-        <path
-          d={blade(14, 5)}
-          fill={g.blade}
-          stroke={tint(look.dark, -0.2)}
-          strokeWidth=".5"
-        />
-      </g>
-      <g transform="translate(0 -17) rotate(58)">
-        <path
-          d={blade(13, 5)}
-          fill={g.blade}
-          stroke={tint(look.dark, -0.2)}
-          strokeWidth=".5"
-        />
-      </g>
+      {[-1, 1].map((side) => (
+        <g key={side} transform={`translate(0 -7) scale(${side} 1)`}>
+          <path
+            d={cotyledon}
+            fill={g.blade}
+            stroke={tint(look.dark, -0.25)}
+            strokeWidth=".5"
+          />
+          {/* The lower half of each leaf turns away from the sun. */}
+          <path
+            d="M0 0Q16-9 37-24C36-10 22 5 0 0Z"
+            fill={side < 0 ? tint(look.dark, -0.2) : tint(look.leaf, 0.35)}
+            opacity=".32"
+          />
+          <path
+            d="M0 0Q16-9 36-23.5M8-4.5Q9-11 13-15M16-9.5Q18-16 23-19M24-15Q27-19 31-21.5M11-6Q18-4 22-3M19-11Q26-9 30-9"
+            fill="none"
+            stroke={tint(look.leaf, 0.55)}
+            strokeWidth=".6"
+            strokeLinecap="round"
+            opacity=".75"
+          />
+        </g>
+      ))}
     </g>
   );
 }
@@ -1362,9 +1370,7 @@ export function RescueCrown({
     <g transform={`translate(160 ${SOIL_Y})`} strokeLinejoin="round">
       <Defs uid={uid} look={look} />
       {stage === 0 ? (
-        <g transform="scale(1.3)">
-          <Seedling look={look} g={g} />
-        </g>
+        <Seedling look={look} g={g} />
       ) : (
         <g transform={`scale(${grow[stage]})`}>{body[info.form]}</g>
       )}
