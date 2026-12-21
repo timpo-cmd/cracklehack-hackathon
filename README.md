@@ -1,0 +1,63 @@
+# Rootkin
+
+Ein lokales Pflanzen-Begleiterspiel für CrackleHacks 2026. Wähle Basilikum, Schnittlauch oder eine Zwerg-Sonnenblume, gib ihr einen Namen und begleite sie vom Samen bis zur reifen Pflanze. Das Spiel startet auf Englisch. Beim ersten Start wählst du direkt aus drei Samen und kannst deiner Pflanze einen Namen geben. Mit einem bestehenden Spielstand erreichst du die Auswahl über **Backpack → Choose a new seed**. Über **Backpack → Settings → Language** wechselst du zu Deutsch.
+
+![Samenauswahl im Gewächshaus](docs/screenshots/desktop-nursery.png)
+
+## Direkt in PyCharm spielen
+
+Der Produktionsbuild liegt im lokalen Projekt unter `dist/`. Öffne [tools/serve_preview.py](tools/serve_preview.py) in PyCharm und wähle **Run**. Öffne anschliessend **http://127.0.0.1:8000**. Der Starter benötigt nur Python 3 und bindet ausschliesslich an die lokale Loopback-Adresse. Nach einem frischen Git-Checkout zuerst den unten beschriebenen Build erstellen.
+
+## Entwickeln
+
+1. Den Projektordner mit **File → Open** öffnen. Das PyCharm-Terminal sollte neben `package.json` starten.
+2. Node.js **24 LTS** mit npm bereitstellen. Die App unterstützt Node ab 22.12. Mit einem vorhandenen nvm lassen sich `nvm install` und `nvm use` im Projekt ausführen. [Node.js](https://nodejs.org/)
+3. Im Terminal starten.
+
+```sh
+node --version
+npm --version
+npm ci
+npm run dev
+```
+
+Öffne **http://127.0.0.1:5173**. Vite aktualisiert die Seite beim Bearbeiten. Eine optionale npm-Run-Konfiguration verwendet dieses Verzeichnis und das Script `dev`. Das Terminal genügt auch ohne integrierten JavaScript-Debugger. Die Erstinstallation benötigt Internet. Danach funktionieren Spiel, Simulation und 3D lokal.
+
+## Prüfen und bauen
+
+```sh
+npm run typecheck
+npm test
+npm run test:watch
+```
+
+Der letzte Befehl startet den interaktiven Testlauf. Mit Strg+C beenden.
+
+```sh
+npm run build
+npm run preview
+```
+
+Vite zeigt die lokale Vorschau-Adresse an. Als Alternative startet `python3 tools/serve_preview.py` (Windows: `py tools/serve_preview.py`) den gebauten Stand.
+
+```sh
+npm run test:e2e
+```
+
+Die Browserprüfungen verwenden installiertes Google Chrome. Alternativ mit `npx playwright install chromium` den Playwright-Browser installieren und für den Testprozess die Umgebungsvariable `ROOTKIN_BROWSER=chromium` setzen. Port 5173 muss verfügbar sein oder bereits diese App ausliefern. Die Tests nutzen eigene Browserkontexte und schreiben aktuelle Screenshots nach `docs/screenshots/`.
+
+## Spielstände
+
+Das Normalspiel holt beim Öffnen die verstrichene Zeit nach. **Demo mode** öffnet ein zweites Gewächshaus mit manueller Uhr. Dort lassen sich Tage überspringen, Wachstumsstufen ansehen und Befälle vorführen. Über **Exit demo** geht es zurück. Ein Neuladen erhält den Modus des Tabs.
+
+Die Daten gehören zum jeweiligen Browserprofil und zur Adresse einschliesslich Port. Für den Wechsel zwischen Entwicklung und Python-Vorschau unter **Settings → Export JSON** sichern und im Zielmodus importieren. Ein Reset betrifft das aktuell angezeigte Gewächshaus. Private Fenster können ihre Daten beim Schliessen verlieren.
+
+## Projektunterlagen
+
+- [Technische Architektur, Spielregeln und Entscheidungen](docs/ARCHITECTURE.md)
+- [Vorführung in 2:30 Minuten](docs/DEMO.md)
+- [Testbericht und Screenshots](docs/TESTS.md)
+- [Botanische Quellen und Assetlizenzen](docs/SOURCES.md)
+- [Verbindliche Spezifikation](ROOTKIN_MASTER_SPEC.md)
+
+Real Roots zählt virtuelle Meilensteine. Finanzierte Projekte und bestätigte Massnahmen stehen bei null. Entwicklung und Vorführung benötigen weder ein Konto noch einen API-Schlüssel.
