@@ -10,7 +10,13 @@ import {
   pots,
   stage,
   stages,
+  rescueIds,
+  statusNames,
+  milestones,
+  type Milestone,
 } from "../domain/catalog";
+import { CrownBadge } from "./RescueCrown";
+import { StatusBadge } from "./Nursery";
 import { useGame, dispatch } from "../store/gameStore";
 import { level } from "../domain/engine";
 import { climate } from "../domain/time";
@@ -153,7 +159,7 @@ export function Journal() {
       )}
       <h2>Plantpedia</h2>
       <div className="careGrid">
-        {speciesIds.map((id) => (
+        {[...new Set([...(s ? [s.plant.speciesId] : []), ...rescueIds])].map((id) => (
           <article className="panel" key={id}>
             <Icon id="book" />
             <h3>{p(catalog[id].name)}</h3>
@@ -251,52 +257,125 @@ export function Decor() {
     </>
   );
 }
+export function missionProgress(s: NonNullable<ReturnType<typeof useGame>["save"]>) {
+  const g = s.progression,
+    days = g.cumulativeCareDays;
+  const value: Record<Milestone, number> = {
+    week: days / 7,
+    level5: (level(g.xp).n - 1 + level(g.xp).xp / level(g.xp).need) / 4,
+    mature: s.plant.growth / 100,
+    month: days / 30,
+  };
+  const open = milestones.filter((m) => !g.achievementIds.includes(m));
+  const next = open.sort((a, b) => value[b] - value[a])[0];
+  return {
+    earned: g.achievementIds.length,
+    next,
+    pct: next ? Math.min(99, Math.round(value[next] * 100)) : 100,
+    value,
+  };
+}
 export function Impact() {
   const { save: s } = useGame(),
-    { t, w } = useText();
+    { t, w, p } = useText();
+  const info = s ? catalog[s.plant.speciesId] : null;
+  const progress = s ? missionProgress(s) : null;
   return (
     <>
       <div className="eyebrow ink">
         <Icon id="sprout" />
-        {t("IMPACT JOURNAL")}
+        {t("Your rescue mission")}
       </div>
       <h1>Real Roots</h1>
-      <p>
-        {t("Virtual impact seeds are milestones, not funded or planted trees.")}
-      </p>
+      {s && info && (
+        <section className="missionHero panel">
+          {info.status && (
+            <span className="missionArt">
+              <CrownBadge species={s.plant.speciesId} />
+            </span>
+          )}
+          <div>
+            <h3>
+              {p(info.name)} {info.status && <StatusBadge status={info.status} />}
+            </h3>
+            <i>{info.latin}</i>
+            {info.status && (
+              <p>
+                {p(statusNames[info.status])} · {p(info.region!)}
+              </p>
+            )}
+            {info.threat && <p>{p(info.threat)}</p>}
+          </div>
+        </section>
+      )}
       <div className="careGrid">
         {[
           [
             s?.impact.length ?? 0,
-            t("Virtual seeds"),
-            t("Earned through care milestones."),
+            t("Planting pledges"),
+            t("Earned by caring. Each pledge reserves one real plant of your species."),
           ],
+          [0, t("Funded plantings"), t("A partner project has paid for the plant.")],
           [
             0,
-            t("Funded projects"),
-            t("Funding requires a documented contribution."),
+            t("Planted & confirmed"),
+            t("A botanical garden or conservation project confirms the planting with a report."),
           ],
-          [
-            0,
-            t("Confirmed actions"),
-            t("Confirmation requires a verified project report."),
-          ],
-        ].map(([n, title, info]) => (
+        ].map(([n, title, text]) => (
           <section className="panel" key={title}>
             <div className="bigNumber">{n}</div>
             <h3>{title}</h3>
-            <p>{info}</p>
+            <p>{text}</p>
           </section>
         ))}
       </div>
       <div className="panel">
         <h3>{t("Care milestones")}</h3>
-        {(["week", "level5", "month"] as const).map((k) => (
-          <p key={k}>
-            {s?.progression.achievementIds.includes(k) ? "✓" : "○"} {w(k)}
-          </p>
-        ))}
-        <small>{t("Local prototype · No funding or planting partners.")}</small>
+        <ul className="pledgeList">
+          {milestones.map((m) => {
+            const done = s?.progression.achievementIds.includes(m);
+            const pct = progress
+              ? Math.min(100, Math.round(progress.value[m] * 100))
+              : 0;
+            return (
+              <li key={m} className={done ? "done" : ""}>
+                <span className="pledgeIcon">{done ? "✓" : "○"}</span>
+                <span>
+                  <b>{w(m)}</b>
+                  <small>
+                    {done
+                      ? t("Earned") + " · " + t("Waiting for partner")
+                      : pct + "%"}
+                  </small>
+                  {!done && (
+                    <span className="pledgeTrack">
+                      <i style={{ width: pct + "%" }} />
+                    </span>
+                  )}
+                </span>
+              </li>
+            );
+          })}
+        </ul>
+      </div>
+      <div className="panel">
+        <h3>{t("How a pledge becomes a real plant")}</h3>
+        <ol className="pledgeSteps">
+          <li className="reached">
+            <b>{t("Earned")}</b> {t("You earn the pledge through care.")}
+          </li>
+          <li>
+            <b>{t("Funded")}</b> {t("A conservation partner funds the seedling.")}
+          </li>
+          <li>
+            <b>{t("Planted")}</b> {t("The partner plants it and sends proof.")}
+          </li>
+        </ol>
+        <small>
+          {t(
+            "Pledges are reserved for a future partner. No plant has been funded or planted yet.",
+          )}
+        </small>
       </div>
     </>
   );

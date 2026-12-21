@@ -9,9 +9,9 @@ async function pack(p: Page, name: string) {
   await button(p, name).click();
 }
 
-async function plant(p: Page, name: string, species = "Sweet basil") {
+async function plant(p: Page, name: string, species = "Wollemi pine") {
   await expect(
-    p.getByRole("heading", { name: "Choose your seed" }),
+    p.getByRole("heading", { name: "Choose a plant to rescue" }),
   ).toBeVisible();
   await button(p, species).click();
   await p.getByLabel("Plant name (optional)", { exact: true }).fill(name);
@@ -26,8 +26,8 @@ test("handheld layout, care actions and saved progression", async ({
   page.on("pageerror", (e) => errors.push(e.message));
   await page.goto("/");
   await expect(
-    page.getByRole("group", { name: "Choose your seed" }).getByRole("button"),
-  ).toHaveCount(3);
+    page.getByRole("group", { name: "Choose a plant to rescue" }).getByRole("button"),
+  ).toHaveCount(20);
   await page.screenshot({ path: info.outputPath("nursery.png") });
   await plant(page, "Momo");
   const actions = page.locator(".toyAction");
@@ -53,7 +53,7 @@ test("handheld layout, care actions and saved progression", async ({
   ).toBe(true);
   await page.screenshot({ path: info.outputPath("home.png") });
   await button(page, "Water").click();
-  await expect(page.locator(".vitals")).toContainText("70%");
+  await expect(page.locator(".vitals")).toContainText("67%");
   await button(page, "Nourish").click();
   await expect(page.getByRole("status")).not.toBeEmpty();
   await button(page, "Pet").click();
@@ -90,7 +90,7 @@ test("demo care, cosmetic rewards and personal save isolation", async ({
     localStorage.getItem("rootkin:v1:normal"),
   );
   await pack(page, "Demo mode");
-  await plant(page, "Sol", "Dwarf sunflower");
+  await plant(page, "Sol", "Venus flytrap");
   await button(page, "Backpack").click();
   await page.getByLabel("Introduce issue").selectOption("aphids");
   await page.getByLabel("Stage preview").selectOption("4");
@@ -168,7 +168,7 @@ test("keyboard, reduced motion, export and storage recovery", async ({
   await page.reload();
   await expect(page.getByRole("alert")).toBeVisible();
   await expect(
-    page.getByRole("heading", { name: "Choose your seed" }),
+    page.getByRole("heading", { name: "Choose a plant to rescue" }),
   ).toBeVisible();
   await expect(button(page, "Plant my seed")).toBeDisabled();
   expect(
@@ -213,37 +213,44 @@ test("a seed can be selected at launch and replanted only after confirmation", a
   page,
 }, info) => {
   await page.goto("/");
-  await button(page, "Chives").click();
-  await expect(button(page, "Chives")).toHaveAttribute("aria-pressed", "true");
+  await button(page, "EW").click();
+  await expect(page.locator(".seedPacket")).toHaveCount(3);
+  await button(page, "All").click();
+  await button(page, "Ginkgo").click();
+  await expect(button(page, "Ginkgo")).toHaveAttribute("aria-pressed", "true");
   await button(page, "Plant my seed").click();
   await expect(
-    page.getByRole("heading", { name: "Chives", exact: true }),
+    page.getByRole("heading", { name: "Ginkgo", exact: true }),
   ).toBeVisible();
+  await expect(page.locator(".missionCard")).toContainText("0/4");
+  await page.locator(".missionCard").click();
+  await expect(page.getByRole("dialog")).toContainText("Ginkgo biloba");
+  await close(page);
   await button(page, "Backpack").click();
   await page.screenshot({ path: info.outputPath("backpack.png") });
   await page.getByRole("dialog").getByRole("button", {name: "Shop", exact: true}).click();
   await button(page, "Back to backpack").click();
   await button(page, "Choose a new seed").click();
-  await button(page, "Dwarf sunflower").click();
+  await button(page, "Venus flytrap").click();
   page.once("dialog", (d) => d.dismiss());
   await button(page, "Plant my seed").click();
-  await expect(button(page, "Dwarf sunflower")).toHaveAttribute(
+  await expect(button(page, "Venus flytrap")).toHaveAttribute(
     "aria-pressed",
     "true",
   );
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Chives", exact: true }),
+    page.getByRole("heading", { name: "Ginkgo", exact: true }),
   ).toBeVisible();
   await pack(page, "Choose a new seed");
-  await button(page, "Dwarf sunflower").click();
+  await button(page, "Venus flytrap").click();
   page.once("dialog", (d) => d.accept());
   await button(page, "Plant my seed").click();
   await expect(
-    page.getByRole("heading", { name: "Dwarf sunflower", exact: true }),
+    page.getByRole("heading", { name: "Venus flytrap", exact: true }),
   ).toBeVisible();
   await page.reload();
   await expect(
-    page.getByRole("heading", { name: "Dwarf sunflower", exact: true }),
+    page.getByRole("heading", { name: "Venus flytrap", exact: true }),
   ).toBeVisible();
 });

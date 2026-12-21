@@ -1,5 +1,6 @@
 import { useId } from "react";
 import type { Species } from "../domain/catalog";
+import { RescueCrown, rescueTop } from "./RescueCrown";
 
 const clay = ["#ffdfb5", "#f3af7e", "#c87450"];
 const glazes: Record<string, string[]> = {
@@ -201,9 +202,13 @@ export default function PocketPlant({
   const id = useId(),
     glaze = glazes[pot] ?? clay;
   const paint = (part: string) => `url(#${id}${part})`;
-  const worried = mood === "unwell" || mood === "thirsty";
+  const rescue = rescueTop(species, growth) !== null;
   const top =
-    species === "sunflower" && growth >= 2 ? 18 : [100, 83, 52, 40, 32][growth];
+    rescueTop(species, growth) ??
+    66 +
+      (species === "sunflower" && growth >= 2
+        ? 18
+        : [100, 83, 52, 40, 32][growth]);
   return (
     <svg
       className="pocketPlant"
@@ -284,7 +289,7 @@ export default function PocketPlant({
           opacity=".42"
           strokeWidth="2"
         />
-        <g
+        {<g
           transform="translate(162 282)"
           fill="none"
           stroke="#a77754"
@@ -292,7 +297,7 @@ export default function PocketPlant({
           strokeWidth="1.8"
         >
           <path d="M0 7Q1 1 0-2Q-9 0-12-8Q-2-10 0-2Q2-13 12-13Q12-3 1-2M-7 10Q0 13 7 9" />
-        </g>
+        </g>}
         <path
           d="M99 230Q101 218 159 218Q219 218 222 230L221 243Q220 252 159 254Q100 252 99 243Z"
           fill={paint("pot")}
@@ -326,91 +331,14 @@ export default function PocketPlant({
           fill="none"
         />
         <g key={reaction} className={reaction ? "plantBounce" : undefined}>
-          <g fill="none" stroke="#55703c" strokeWidth="3.6">
-            <path d="M112 210Q94 209 86 193M209 209Q223 211 234 193" />
-          </g>
-          <use
-            href={"#" + id + "leaf"}
-            transform="translate(89 198) scale(-.31 .31) rotate(-4)"
-            color="#9fc575"
-          />
-          <use
-            href={"#" + id + "leaf"}
-            transform="translate(88 199) rotate(-68) scale(.26)"
-            color="#abc969"
-          />
-          <use
-            href={"#" + id + "leaf"}
-            transform="translate(231 199) scale(.33)"
-            color="#9fc575"
-          />
-          <use
-            href={"#" + id + "leaf"}
-            transform="translate(232 199) rotate(-95) scale(.23)"
-            color="#a9c972"
-          />
-          <path
-            d="M107 203C105 181 123 159 144 154Q158 149 170 153C199 154 218 177 216 201Q215 221 199 230Q191 237 181 231Q174 239 164 234Q154 239 145 234Q134 238 129 232Q110 228 107 203Z"
-            fill={paint("body")}
-            stroke="#516a38"
-            strokeWidth="3"
-          />
-          <path
-            d="M119 179q4-9 13-13"
-            stroke="#ffffd6"
-            strokeWidth="4"
-            fill="none"
-          />
-          <circle cx="136" cy="163" r="1.8" fill="#fffed4" />
-          <g fill="#efae91" opacity=".86">
-            <ellipse cx="128" cy="208" rx="8.1" ry="4.6" />
-            <ellipse cx="192" cy="208" rx="8.1" ry="4.6" />
-          </g>
-          {[136, 185].map((x) => (
-            <g key={x}>
-              <g
-                className="companionEye"
-                style={{ transformOrigin: `${x}px 196px` }}
-              >
-                <ellipse
-                  cx={x}
-                  cy="196"
-                  rx="7.7"
-                  ry={mood === "sleepy" ? 6.8 : 9.2}
-                  fill="#45372c"
-                />
-                <circle cx={x - 2} cy="192.8" r="2.6" fill="#fffced" />
-                <circle cx={x + 3} cy="198" r="1.3" fill="#e9cd96" />
-              </g>
-              <path
-                d={`M${x - 5} 181q4 -3 8 -1`}
-                fill="none"
-                stroke="#7d893f"
-                strokeWidth="2"
-              />
-            </g>
-          ))}
-          {worried ? (
-            <path
-              d="M153 214q7-7 14 0"
-              stroke="#65422e"
-              strokeWidth="2.6"
-              fill="none"
-            />
+          {rescue ? (
+            <RescueCrown species={species} stage={growth} id={id} />
           ) : (
-            <g>
-              <path
-                d="M152 207q8 3 17 0q-1 11-9 11q-7-1-8-11Z"
-                fill="#604134"
-                stroke="#574632"
-                strokeWidth="1.8"
-              />
-              <path d="M156 215q4-5 9-2q-4 7-9 2" fill="#eea095" />
+            // Older herb saves: the same plant, now rooted in the soil.
+            <g transform="translate(0 66)">
+              <Crown species={species} stage={growth} id={id} />
             </g>
           )}
-          <g className="companionCrown">
-            <Crown species={species} stage={growth} id={id} />
-          </g>
         </g>
         {gesture && reaction > 0 && (
           <g

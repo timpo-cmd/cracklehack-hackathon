@@ -1,6 +1,6 @@
 # Rootkin
 
-Ein lokales Pflanzen-Begleiterspiel für CrackleHacks 2026. Wähle Basilikum, Schnittlauch oder eine Zwerg-Sonnenblume, gib ihr einen Namen und begleite sie vom Samen bis zur reifen Pflanze. Das Spiel startet auf Englisch. Beim ersten Start wählst du direkt aus drei Samen und kannst deiner Pflanze einen Namen geben. Mit einem bestehenden Spielstand erreichst du die Auswahl über **Backpack → Choose a new seed**. Über **Backpack → Settings → Language** wechselst du zu Deutsch.
+Ein lokales Pflanzen-Begleiterspiel für CrackleHacks 2026. Beim Start wählst du eine von **20 echten, vom Aussterben bedrohten Pflanzenarten** der IUCN-Roten-Liste, zum Beispiel Wollemie, Drachenblutbaum, Venusfliegenfalle oder Woods Palmfarn. Du gibst ihr einen Namen und begleitest sie vom Samen bis zur ausgewachsenen Pflanze. Jeder Pflege-Meilenstein (7 Pflegetage, Stufe 5, ausgewachsen, 30 Pflegetage) bringt eine **Pflanzzusage** für ein echtes Exemplar deiner Art. Unter **Real Roots** siehst du, wie aus einer Zusage eine echte Pflanzung werden soll: verdient → von einem Partner finanziert → gepflanzt und bestätigt. Solange kein Schutzpartner angebunden ist, bleiben finanzierte und bestätigte Pflanzungen bei null. Das Spiel startet auf Englisch. Mit einem bestehenden Spielstand erreichst du die Auswahl über **Backpack → Choose a new seed**. Über **Backpack → Settings → Language** wechselst du zu Deutsch.
 
 ![Samenauswahl im Gewächshaus](docs/screenshots/desktop-nursery.png)
 

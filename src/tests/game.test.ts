@@ -7,7 +7,13 @@ import {
   addPest,
   level,
 } from "../domain/engine";
-import { eligible, stage, speciesIds } from "../domain/catalog";
+import {
+  catalog,
+  eligible,
+  rescueIds,
+  stage,
+  speciesIds,
+} from "../domain/catalog";
 import { local, D, H, climate } from "../domain/time";
 import { importSave } from "../persistence/schema";
 import { respond } from "../domain/personality";
@@ -139,6 +145,33 @@ describe("greenhouse", () => {
     const a = act(s, { type: "equip", value: "sage" }, s.plant.lastUpdatedAt);
     expect(a.plant.potId).toBe("sage");
     expect(a.plant.environment).toEqual(s.plant.environment);
+  });
+  it("offers twenty real threatened species with complete data", () => {
+    expect(rescueIds).toHaveLength(20);
+    for (const id of rescueIds) {
+      const c = catalog[id];
+      expect(["EW", "CR", "EN", "VU"]).toContain(c.status);
+      expect(c.region?.[0] && c.threat?.[1] && c.latin).toBeTruthy();
+      expect(c.source).toMatch(/^https:\/\/www\.iucnredlist\.org\//);
+      expect(eligible(id).length).toBeGreaterThan(0);
+    }
+  });
+  it("earns one planting pledge when the plant is fully grown", () => {
+    let s = createPlant(
+      "wollemia",
+      "Wo",
+      now,
+      3,
+      "normal",
+      defaultPrefs(),
+      "rescue",
+    );
+    s.plant.growth = 100;
+    s = act(s, { type: "inspect" }, now);
+    s = act(s, { type: "fact" }, now + H);
+    expect(s.impact.map((i) => i.milestoneId)).toEqual(["mature"]);
+    expect(s.impact[0].status).toBe("virtual");
+    expect(importSave(JSON.stringify(s), "normal")).toEqual(s);
   });
   it("preserves a streak across one rest day", () => {
     let s = act(plant(), { type: "inspect" }, now);

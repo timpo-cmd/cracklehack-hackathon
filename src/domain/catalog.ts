@@ -1,9 +1,19 @@
-export const speciesIds = ["basil", "chives", "sunflower"] as const;
+import {
+  endangered,
+  rescueIds,
+  type Form,
+  type Look,
+  type RedList,
+} from "./endangered";
+export { rescueIds, statusNames, type RedList } from "./endangered";
+const herbIds = ["basil", "chives", "sunflower"] as const;
+// Herbs stay loadable for older saves; new games choose a rescue species.
+export const speciesIds = [...herbIds, ...rescueIds] as const;
 export type Species = (typeof speciesIds)[number];
 export type Locale = "en" | "de";
 export type Pair = readonly [string, string];
 export const tr = (lang: Locale, p: Pair) => p[lang === "en" ? 0 : 1];
-export const catalog = {
+const herbs = {
   basil: {
     name: ["Sweet basil", "Basilikum"],
     latin: "Ocimum basilicum",
@@ -53,6 +63,31 @@ export const catalog = {
     h: 50,
   },
 } as const;
+type Pest4 = "aphids" | "fungus-gnats" | "spider-mites" | "root-rot";
+export type SpeciesInfo = {
+  name: Pair;
+  latin: string;
+  difficulty: Pair;
+  fact: Pair;
+  source: string;
+  days: number;
+  m: number;
+  l: number;
+  t: number;
+  h: number;
+  form: Form | "basil" | "chives" | "sunflower";
+  look?: Look;
+  status?: RedList;
+  region?: Pair;
+  threat?: Pair;
+  pests?: readonly Pest4[];
+};
+export const catalog = {
+  basil: { ...herbs.basil, form: "basil" },
+  chives: { ...herbs.chives, form: "chives" },
+  sunflower: { ...herbs.sunflower, form: "sunflower" },
+  ...endangered,
+} as Record<Species, SpeciesInfo>;
 export const issues = {
   aphids: {
     name: ["Aphids", "Blattläuse"],
@@ -70,7 +105,7 @@ export const issues = {
       "Winzige Fliegen schweben über der feuchten Erde.",
     ],
     step: ["Place a virtual sticky trap", "Virtuelle Gelbtafel aufstellen"],
-    species: [...speciesIds],
+    species: [...herbIds],
   },
   "spider-mites": {
     name: ["Spider mites", "Spinnmilben"],
@@ -93,8 +128,10 @@ export const issues = {
 } as const;
 export type Pest = keyof typeof issues;
 export const eligible = (s: Species) =>
-  (Object.keys(issues) as Pest[]).filter((k) =>
-    (issues[k].species as readonly string[]).includes(s),
+  (Object.keys(issues) as Pest[]).filter(
+    (k) =>
+      catalog[s].pests?.includes(k) ??
+      (issues[k].species as readonly string[]).includes(s),
   );
 export const pots = ["clay", "sage", "cream", "terracotta-glazed"] as const;
 export const personalities = ["curious", "gentle", "playful", "shy"] as const;
@@ -121,3 +158,7 @@ export const unlockLevels = {
 export type Cosmetic = keyof typeof unlockLevels;
 export const cosmetics = Object.keys(unlockLevels) as Cosmetic[];
 export type Experiment = "light" | "moisture";
+
+// Each care milestone earns one planting pledge for the player's species.
+export const milestones = ["week", "level5", "mature", "month"] as const;
+export type Milestone = (typeof milestones)[number];

@@ -3,6 +3,7 @@ import { dispatch, changeMode, useGame } from "../store/gameStore";
 import { level, type Action } from "../domain/engine";
 import {
   catalog,
+  milestones,
   stage,
   stages,
   cosmetics,
@@ -18,7 +19,8 @@ import Icon from "../app/Icon";
 import Garden, { DemoTools } from "./Garden";
 import Nursery from "./Nursery";
 import Settings from "./Settings";
-import { Journal, Impact, Decor, Lab } from "./Notebook";
+import { Journal, Impact, Decor, Lab, missionProgress } from "./Notebook";
+import { StatusBadge } from "./Nursery";
 
 type Sheet =
   | "quests"
@@ -77,6 +79,7 @@ export default function PocketHome() {
   const lv = level(xp);
   const nextReward = cosmetics.find((id) => unlockLevels[id] === lv.n + 1);
   const priorXp = useRef(xp);
+  const mission = save ? missionProgress(save) : null;
   const title = plant?.name ?? t("My Little Plant");
   const days = save?.progression.streak ?? 0;
   const daily = save?.progression.completedTaskKeys ?? [];
@@ -265,6 +268,39 @@ export default function PocketHome() {
                   </span>
                 </button>
               </div>
+              <div className="missionRow">
+              {save && (
+                <button
+                  className="missionCard"
+                  onClick={() => setSheet("impact")}
+                >
+                  <span className="missionHead">
+                    <small>{t("Your rescue mission")}</small>
+                    {catalog[save.plant.speciesId].status && (
+                      <StatusBadge
+                        status={catalog[save.plant.speciesId].status!}
+                      />
+                    )}
+                  </span>
+                  <b>
+                    {mission!.earned}/{milestones.length}{" "}
+                    {t("Planting pledges")}
+                  </b>
+                  <span className="pledgeTrack">
+                    <i style={{ width: mission!.pct + "%" }} />
+                  </span>
+                  <small>
+                    {mission!.next
+                      ? t("Next pledge") +
+                        ": " +
+                        w(mission!.next) +
+                        " · " +
+                        mission!.pct +
+                        "%"
+                      : t("All pledges earned")}
+                  </small>
+                </button>
+              )}
               <button className="unlockCard" onClick={() => setSheet("shop")}>
                 <span className="rewardIcon">
                   <Icon id="decor" size={27} />
@@ -281,6 +317,7 @@ export default function PocketHome() {
                 </span>
                 {nextReward && <strong>LVL {lv.n + 1}</strong>}
               </button>
+              </div>
               <section className="actionTray" aria-label={t("Care needs")}>
                 <button className="questTab" onClick={() => setSheet("quests")}>
                   {t("Daily quests")} <PocketIcon name="target" />

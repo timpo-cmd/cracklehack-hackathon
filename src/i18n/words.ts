@@ -76,6 +76,7 @@ export const words: Record<string, Pair> = {
   week: ["7 care days", "7 Pflegetage"],
   month: ["30 care days", "30 Pflegetage"],
   level5: ["Level 5", "Stufe 5"],
+  mature: ["Fully grown", "Ausgewachsen"],
   curious: ["Curious", "Neugierig"],
   gentle: ["Gentle", "Sanft"],
   playful: ["Playful", "Verspielt"],

@@ -249,6 +249,7 @@ function reward(s: Save, points: number, activeVisit = true) {
     ["week", days.length >= 7],
     ["month", days.length >= 30],
     ["level5", n >= 5],
+    ["mature", stage(s.plant.growth) >= 4],
   ] as const) {
     if (ok && !g.achievementIds.includes(id)) {
       g.achievementIds.push(id);

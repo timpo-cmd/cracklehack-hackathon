@@ -1,10 +1,28 @@
 import { useState } from "react";
-import { speciesIds, catalog, type Species } from "../domain/catalog";
+import {
+  rescueIds,
+  catalog,
+  statusNames,
+  milestones,
+  type RedList,
+  type Species,
+} from "../domain/catalog";
 import { start, useGame } from "../store/gameStore";
 import { useText } from "../app/shared";
-import { Drawing } from "../scene/Plant";
 import Icon from "../app/Icon";
 import PocketPlant from "./PocketPlant";
+import { CrownBadge } from "./RescueCrown";
+
+const filters = ["all", "EW", "CR", "EN", "VU"] as const;
+
+export function StatusBadge({ status }: { status: RedList }) {
+  const { p } = useText();
+  return (
+    <span className={"redList " + status} title={p(statusNames[status])}>
+      {status}
+    </span>
+  );
+}
 
 export default function Nursery({
   onSettings,
@@ -13,11 +31,15 @@ export default function Nursery({
   onSettings: () => void;
   onBack: () => void;
 }) {
-  const [species, select] = useState<Species>("basil");
+  const [species, select] = useState<Species>("wollemia");
+  const [filter, setFilter] = useState<(typeof filters)[number]>("all");
   const [name, setName] = useState("");
   const { save, error } = useGame(),
     { t, p, w } = useText();
   const variety = catalog[species];
+  const shown = rescueIds.filter(
+    (id) => filter === "all" || catalog[id].status === filter,
+  );
   return (
     <div className="seedLanding">
       <div className="seedTools">
@@ -32,7 +54,15 @@ export default function Nursery({
         </button>
       </div>
       <div className="seedHabitat">
-        <h1 className="plantTitle">{t("Choose your seed")}</h1>
+        <p className="rescueKicker">
+          <Icon id="impact" size={16} /> Real Roots
+        </p>
+        <h1 className="plantTitle">{t("Choose a plant to rescue")}</h1>
+        <p className="rescueLead">
+          {t(
+            "20 real species threatened with extinction. Care for yours, reach milestones and earn planting pledges for the real plant.",
+          )}
+        </p>
         <div className="seedCompanion">
           <PocketPlant
             name={p(variety.name)}
@@ -59,22 +89,40 @@ export default function Nursery({
         }}
       >
         <div
+          className="statusFilter"
+          role="group"
+          aria-label={t("Red List status")}
+        >
+          {filters.map((f) => (
+            <button
+              key={f}
+              type="button"
+              aria-pressed={filter === f}
+              onClick={() => setFilter(f)}
+            >
+              {f === "all" ? t("All") : f}
+            </button>
+          ))}
+        </div>
+        <div
           className="seedChoices"
           role="group"
-          aria-label={t("Choose your seed")}
+          aria-label={t("Choose a plant to rescue")}
         >
-          {speciesIds.map((id) => (
+          {shown.map((id) => (
             <button
               key={id}
               type="button"
-              className={"seedPacket " + id}
+              className="seedPacket"
               aria-pressed={id === species}
+              aria-label={p(catalog[id].name)}
               onClick={() => select(id)}
             >
               <span className="packetArt" aria-hidden="true">
-                <Drawing species={id} stage={4} label="" />
+                <CrownBadge species={id} />
               </span>
               <b>{p(catalog[id].name)}</b>
+              <StatusBadge status={catalog[id].status!} />
               {id === species && (
                 <span className="packetCheck" aria-hidden="true">
                   <Icon id="check" size={14} />
@@ -86,11 +134,27 @@ export default function Nursery({
         <div className="seedNote" aria-live="polite">
           <div>
             <b>{p(variety.name)}</b>
-            <small>
-              {p(variety.difficulty)} · {variety.days} {t("game days")}
-            </small>
+            <i>{variety.latin}</i>
           </div>
+          <p className="noteStatus">
+            <StatusBadge status={variety.status!} />
+            {p(statusNames[variety.status!])} · {p(variety.region!)}
+          </p>
+          <p>
+            <b>{t("Threat")}:</b> {p(variety.threat!)}
+          </p>
           <p>{p(variety.fact)}</p>
+          <p className="pledgeLine">
+            <Icon id="sprout" size={15} />
+            {t("Each care milestone earns a planting pledge")} ·{" "}
+            {milestones.map((m) => w(m)).join(" · ")}
+          </p>
+          <small>
+            {p(variety.difficulty)} · {variety.days} {t("game days")} ·{" "}
+            <a href={variety.source} target="_blank" rel="noreferrer">
+              IUCN Red List ↗
+            </a>
+          </small>
         </div>
         <label>
           {t("Plant name (optional)")}

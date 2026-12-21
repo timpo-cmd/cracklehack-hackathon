@@ -1,5 +1,11 @@
 import { z } from "zod";
-import { speciesIds, personalities, pots, eligible } from "../domain/catalog";
+import {
+  speciesIds,
+  personalities,
+  pots,
+  eligible,
+  milestones,
+} from "../domain/catalog";
 const score = z.number().min(0).max(100),
   time = z.number().int().nonnegative().max(8640000000000000),
   id = z.string().min(1).max(128);
@@ -75,7 +81,7 @@ export const schema = z
       unlockedCosmetics: z
         .array(z.enum([...pots, "wood", "glasshouse", "cottage", "window"]))
         .max(8),
-      achievementIds: z.array(z.enum(["week", "month", "level5"])).max(3),
+      achievementIds: z.array(z.enum(milestones)).max(milestones.length),
       completedTaskKeys: z
         .array(z.string().regex(/^\d{4}-\d{2}-\d{2}-(inspect|fact)$/))
         .max(2),
@@ -91,7 +97,7 @@ export const schema = z
         })
         .default({ bestMoves: null, lastWin: null }),
       completedExperimentIds: z.array(z.enum(["light", "moisture"])).max(2),
-      facts: z.array(z.enum(speciesIds)).max(3),
+      facts: z.array(z.enum(speciesIds)).max(speciesIds.length),
     }),
     journal: z
       .array(z.object({ id, timestamp: time, messageKey: id, type: id }))
@@ -100,12 +106,12 @@ export const schema = z
       .array(
         z.strictObject({
           id,
-          milestoneId: z.enum(["week", "month", "level5"]),
+          milestoneId: z.enum(milestones),
           status: z.literal("virtual"),
           unlockedAt: time,
         }),
       )
-      .max(3),
+      .max(milestones.length),
   })
   .refine(
     (s) =>

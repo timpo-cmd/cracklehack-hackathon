@@ -175,4 +175,36 @@ export const german = {
   "Exit demo": "Demo verlassen",
   "Demo greenhouse": "Demogewächshaus",
   "Local greenhouse": "Lokales Gewächshaus",
+  "Choose a plant to rescue": "Wähle eine Pflanze zum Retten",
+  "20 real species threatened with extinction. Care for yours, reach milestones and earn planting pledges for the real plant.":
+    "20 echte, vom Aussterben bedrohte Arten. Pflege deine, erreiche Meilensteine und verdiene Pflanzzusagen für die echte Pflanze.",
+  "Red List status": "Rote-Liste-Status",
+  All: "Alle",
+  Threat: "Bedrohung",
+  "Each care milestone earns a planting pledge":
+    "Jeder Pflege-Meilenstein bringt eine Pflanzzusage",
+  "Planting pledges": "Pflanzzusagen",
+  "Earned by caring. Each pledge reserves one real plant of your species.":
+    "Durch Pflege verdient. Jede Zusage merkt eine echte Pflanze deiner Art vor.",
+  "Funded plantings": "Finanzierte Pflanzungen",
+  "A partner project has paid for the plant.":
+    "Ein Partnerprojekt hat die Pflanze bezahlt.",
+  "Planted & confirmed": "Gepflanzt & bestätigt",
+  "A botanical garden or conservation project confirms the planting with a report.":
+    "Ein botanischer Garten oder Schutzprojekt bestätigt die Pflanzung mit einem Bericht.",
+  "Your rescue mission": "Deine Rettungsmission",
+  "How a pledge becomes a real plant": "So wird aus einer Zusage eine echte Pflanze",
+  "You earn the pledge through care.": "Du verdienst die Zusage durch Pflege.",
+  "A conservation partner funds the seedling.":
+    "Ein Schutzpartner finanziert den Setzling.",
+  "The partner plants it and sends proof.":
+    "Der Partner pflanzt ihn und schickt einen Nachweis.",
+  "Earned": "Verdient",
+  "Funded": "Finanziert",
+  "Planted": "Gepflanzt",
+  "Waiting for partner": "Wartet auf Partner",
+  "Next pledge": "Nächste Zusage",
+  "All pledges earned": "Alle Zusagen verdient",
+  "Pledges are reserved for a future partner. No plant has been funded or planted yet.":
+    "Zusagen werden für einen künftigen Partner vorgemerkt. Bisher wurde keine Pflanze finanziert oder gepflanzt.",
 } as const;
