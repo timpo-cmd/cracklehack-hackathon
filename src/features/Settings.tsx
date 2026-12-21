@@ -2,6 +2,7 @@ import { useState } from "react";
 import { useGame, prefs, reset, restore, exportFile } from "../store/gameStore";
 import { useText } from "../app/shared";
 import type { Settings as Prefs } from "../persistence/schema";
+import SettingsExtra from "./SettingsExtra";
 export default function Settings() {
   const { settings: s, save, mode, error } = useGame(),
     { t, w } = useText(),
@@ -142,6 +143,7 @@ export default function Settings() {
           {t("Reset this greenhouse")}
         </button>
       </section>
+      <SettingsExtra />
     </>
   );
 }

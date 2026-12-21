@@ -15,6 +15,23 @@ export type Form =
   | "dragon"
   | "rosette";
 type P = readonly [string, string];
+export type Habitat =
+  | "gorge"
+  | "mountain"
+  | "forest"
+  | "desert"
+  | "wetland"
+  | "island"
+  | "savanna";
+export type Hazard =
+  | "fire"
+  | "logging"
+  | "habitat"
+  | "poaching"
+  | "pollinator"
+  | "grazing"
+  | "disease"
+  | "drought";
 export type Look = {
   leaf: string;
   dark: string;
@@ -38,6 +55,10 @@ type Entry = {
   t: number;
   h: number;
   pests: readonly ("aphids" | "fungus-gnats" | "spider-mites" | "root-rot")[];
+  lat: number;
+  lon: number;
+  habitat: Habitat;
+  hazard: Hazard;
 };
 const redList = (latin: string) =>
   "https://www.iucnredlist.org/search?query=" +
@@ -67,6 +88,10 @@ const data = {
     t: 19,
     h: 55,
     pests: ["fungus-gnats", "root-rot", "spider-mites"],
+    lat: -33.2,
+    lon: 150.4,
+    habitat: "gorge",
+    hazard: "fire",
   },
   "abies-nebrodensis": {
     name: ["Sicilian fir", "Nebroden-Tanne"],
@@ -90,6 +115,10 @@ const data = {
     t: 16,
     h: 55,
     pests: ["fungus-gnats", "aphids", "root-rot"],
+    lat: 37.85,
+    lon: 14.0,
+    habitat: "mountain",
+    hazard: "fire",
   },
   "araucaria-angustifolia": {
     name: ["Paraná pine", "Brasilianische Araukarie"],
@@ -113,6 +142,10 @@ const data = {
     t: 20,
     h: 60,
     pests: ["fungus-gnats", "root-rot", "spider-mites"],
+    lat: -26.5,
+    lon: -51.0,
+    habitat: "forest",
+    hazard: "logging",
   },
   "araucaria-araucana": {
     name: ["Monkey puzzle", "Chilenische Araukarie"],
@@ -136,6 +169,10 @@ const data = {
     t: 16,
     h: 55,
     pests: ["fungus-gnats", "root-rot"],
+    lat: -38.5,
+    lon: -71.3,
+    habitat: "mountain",
+    hazard: "fire",
   },
   sequoiadendron: {
     name: ["Giant sequoia", "Riesenmammutbaum"],
@@ -159,6 +196,10 @@ const data = {
     t: 18,
     h: 50,
     pests: ["fungus-gnats", "spider-mites", "root-rot"],
+    lat: 36.5,
+    lon: -118.8,
+    habitat: "mountain",
+    hazard: "fire",
   },
   metasequoia: {
     name: ["Dawn redwood", "Urweltmammutbaum"],
@@ -182,6 +223,10 @@ const data = {
     t: 19,
     h: 60,
     pests: ["fungus-gnats", "aphids", "spider-mites"],
+    lat: 30.3,
+    lon: 108.8,
+    habitat: "forest",
+    hazard: "habitat",
   },
   ginkgo: {
     name: ["Ginkgo", "Ginkgo"],
@@ -205,6 +250,10 @@ const data = {
     t: 19,
     h: 50,
     pests: ["fungus-gnats", "aphids", "root-rot"],
+    lat: 27.6,
+    lon: 106.4,
+    habitat: "forest",
+    hazard: "habitat",
   },
   echinocactus: {
     name: ["Golden barrel cactus", "Goldkugelkaktus"],
@@ -228,6 +277,10 @@ const data = {
     t: 24,
     h: 35,
     pests: ["fungus-gnats", "root-rot", "spider-mites"],
+    lat: 20.9,
+    lon: -99.5,
+    habitat: "desert",
+    hazard: "poaching",
   },
   "aloe-polyphylla": {
     name: ["Spiral aloe", "Spiral-Aloe"],
@@ -251,6 +304,10 @@ const data = {
     t: 17,
     h: 45,
     pests: ["fungus-gnats", "root-rot", "aphids"],
+    lat: -29.5,
+    lon: 28.3,
+    habitat: "mountain",
+    hazard: "poaching",
   },
   dionaea: {
     name: ["Venus flytrap", "Venusfliegenfalle"],
@@ -274,6 +331,10 @@ const data = {
     t: 22,
     h: 65,
     pests: ["aphids", "fungus-gnats"],
+    lat: 34.2,
+    lon: -77.9,
+    habitat: "wetland",
+    hazard: "poaching",
   },
   "nepenthes-rajah": {
     name: ["Rajah pitcher plant", "Rajah-Kannenpflanze"],
@@ -297,6 +358,10 @@ const data = {
     t: 20,
     h: 80,
     pests: ["fungus-gnats", "aphids"],
+    lat: 6.07,
+    lon: 116.6,
+    habitat: "mountain",
+    hazard: "poaching",
   },
   brighamia: {
     name: ["Ōlulu", "Ōlulu"],
@@ -320,6 +385,10 @@ const data = {
     t: 23,
     h: 60,
     pests: ["spider-mites", "root-rot", "fungus-gnats"],
+    lat: 22.05,
+    lon: -159.5,
+    habitat: "island",
+    hazard: "pollinator",
   },
   hyophorbe: {
     name: ["Bottle palm", "Flaschenpalme"],
@@ -343,6 +412,10 @@ const data = {
     t: 25,
     h: 60,
     pests: ["spider-mites", "fungus-gnats", "root-rot"],
+    lat: -19.85,
+    lon: 57.8,
+    habitat: "island",
+    hazard: "grazing",
   },
   lodoicea: {
     name: ["Coco de mer", "Seychellennuss"],
@@ -366,6 +439,10 @@ const data = {
     t: 26,
     h: 75,
     pests: ["spider-mites", "fungus-gnats", "root-rot"],
+    lat: -4.33,
+    lon: 55.74,
+    habitat: "island",
+    hazard: "poaching",
   },
   "encephalartos-woodii": {
     name: ["Wood's cycad", "Woods Palmfarn"],
@@ -389,6 +466,10 @@ const data = {
     t: 22,
     h: 50,
     pests: ["fungus-gnats", "root-rot", "spider-mites"],
+    lat: -28.8,
+    lon: 31.7,
+    habitat: "forest",
+    hazard: "poaching",
   },
   franklinia: {
     name: ["Franklin tree", "Franklinie"],
@@ -412,6 +493,10 @@ const data = {
     t: 20,
     h: 60,
     pests: ["aphids", "fungus-gnats", "root-rot"],
+    lat: 31.6,
+    lon: -81.6,
+    habitat: "forest",
+    hazard: "disease",
   },
   "sophora-toromiro": {
     name: ["Toromiro", "Toromiro"],
@@ -435,6 +520,10 @@ const data = {
     t: 22,
     h: 50,
     pests: ["aphids", "fungus-gnats", "spider-mites"],
+    lat: -27.1,
+    lon: -109.35,
+    habitat: "island",
+    hazard: "grazing",
   },
   "adansonia-grandidieri": {
     name: ["Grandidier's baobab", "Grandidiers Baobab"],
@@ -458,6 +547,10 @@ const data = {
     t: 26,
     h: 40,
     pests: ["fungus-gnats", "root-rot", "spider-mites"],
+    lat: -20.25,
+    lon: 44.4,
+    habitat: "savanna",
+    hazard: "logging",
   },
   aquilaria: {
     name: ["Agarwood", "Adlerholzbaum"],
@@ -481,6 +574,10 @@ const data = {
     t: 25,
     h: 75,
     pests: ["aphids", "fungus-gnats", "root-rot"],
+    lat: 3.0,
+    lon: 102.0,
+    habitat: "forest",
+    hazard: "logging",
   },
   "dracaena-cinnabari": {
     name: ["Socotra dragon tree", "Drachenblutbaum"],
@@ -504,6 +601,10 @@ const data = {
     t: 24,
     h: 40,
     pests: ["fungus-gnats", "root-rot", "spider-mites"],
+    lat: 12.5,
+    lon: 54.0,
+    habitat: "island",
+    hazard: "drought",
   },
 } as const satisfies Record<string, Entry>;
 

@@ -21,6 +21,20 @@ import Nursery from "./Nursery";
 import Settings from "./Settings";
 import { Journal, Impact, Decor, Lab, missionProgress } from "./Notebook";
 import { StatusBadge } from "./Nursery";
+import {
+  Badges,
+  CommunityGoal,
+  Herbarium,
+  PartnerPreview,
+  Quiz,
+  ShareCard,
+  ThreatCard,
+  Timelapse,
+  WorldMap,
+} from "./Extras";
+import { PestDefense, Pollinator } from "./MiniGames";
+import { pressIntoHerbarium } from "../store/collection";
+import { specialFor, threatToday } from "../domain/activities";
 
 type Sheet =
   | "quests"
@@ -30,7 +44,20 @@ type Sheet =
   | "care"
   | "journal"
   | "impact"
-  | "settings";
+  | "settings"
+  | "herbarium"
+  | "map"
+  | "badges"
+  | "threat";
+const iconFor: Partial<Record<Sheet, string>> = {
+  journal: "journal",
+  impact: "impact",
+  settings: "settings",
+  herbarium: "book",
+  map: "globe",
+  badges: "star",
+  threat: "alert",
+};
 function MenuIcon({ menu }: { menu: Sheet }) {
   const art = {
     backpack: "Backpack",
@@ -41,10 +68,10 @@ function MenuIcon({ menu }: { menu: Sheet }) {
   } as const;
   return (
     <span className={"menuSymbol " + menu} aria-hidden="true">
-      {menu === "journal" || menu === "impact" || menu === "settings" ? (
-        <Icon id={menu} />
+      {iconFor[menu] ? (
+        <Icon id={iconFor[menu]!} />
       ) : (
-        <PocketIcon name={art[menu]} />
+        <PocketIcon name={art[menu as keyof typeof art]} />
       )}
     </span>
   );
@@ -73,6 +100,9 @@ export default function PocketHome() {
   const [notice, setNotice] = useState(false);
   const [seedSource, setSeedSource] = useState<string | null>(null);
   const [fromPack, setFromPack] = useState(false);
+  const [game, setGame] = useState<"pairs" | "pests" | "pollinate" | "quiz">(
+    "pairs",
+  );
   const dialog = useRef<HTMLDialogElement>(null);
   const plant = save?.plant;
   const xp = save?.progression.xp ?? 0;
@@ -80,11 +110,24 @@ export default function PocketHome() {
   const nextReward = cosmetics.find((id) => unlockLevels[id] === lv.n + 1);
   const priorXp = useRef(xp);
   const mission = save ? missionProgress(save) : null;
+  const weather = save ? climate(save) : null;
+  const threat =
+    save && weather
+      ? threatToday(save.plant.speciesId, save.plant.id, weather.date, mode === "demo")
+      : null;
+  const threatOpen =
+    !!threat &&
+    !!save &&
+    !save.progression.completedTaskKeys.includes(weather!.date + "-threat");
+  useEffect(() => {
+    if (save && weather) pressIntoHerbarium(save, weather.date);
+  }, [save, weather]);
   const title = plant?.name ?? t("My Little Plant");
   const days = save?.progression.streak ?? 0;
   const daily = save?.progression.completedTaskKeys ?? [];
   const date = save && climate(save).date;
-  const questsDone = ["inspect", "fact"].filter((key) =>
+  const questKeys = ["inspect", "fact", "special"] as const;
+  const questsDone = questKeys.filter((key) =>
     daily.includes(date + "-" + key),
   ).length;
   const currentStage = plant
@@ -132,6 +175,10 @@ export default function PocketHome() {
     journal: w("journal"),
     impact: w("impact"),
     settings: w("settings"),
+    herbarium: p(["Herbarium", "Herbarium"]),
+    map: p(["World map", "Weltkarte"]),
+    badges: p(["Badges", "Abzeichen"]),
+    threat: threat ? p(threat.threat.title) : p(["Threat", "Bedrohung"]),
   };
 
   return (
@@ -193,6 +240,15 @@ export default function PocketHome() {
                   </button>
                 ))}
               </div>
+              {threatOpen && (
+                <button
+                  className="threatPill"
+                  onClick={() => setSheet("threat")}
+                >
+                  <Icon id="alert" size={16} />
+                  {p(threat!.threat.title)}
+                </button>
+              )}
               <button
                 className="meadow"
                 aria-label={
@@ -322,7 +378,9 @@ export default function PocketHome() {
                 <button className="questTab" onClick={() => setSheet("quests")}>
                   {t("Daily quests")} <PocketIcon name="target" />
                   <span className="questCount">
-                    {questsDone === 2 ? "✓" : questsDone + "/2"}
+                    {questsDone === questKeys.length
+                      ? "✓"
+                      : questsDone + "/" + questKeys.length}
                   </span>
                 </button>
                 {buttons.map((label) => (
@@ -400,7 +458,31 @@ export default function PocketHome() {
             </div>
             {sheet === "play" && (
               <>
-                <GardenPairs key={save?.plant.id ?? "preview"} />
+                <div className="gameTabs" role="tablist">
+                  {(
+                    [
+                      ["pairs", t("Garden pairs")],
+                      ["pests", p(["Pest defence", "Schädlingsabwehr"])],
+                      ["pollinate", p(["Pollinator", "Bestäuber"])],
+                      ["quiz", p(["Quiz", "Quiz"])],
+                    ] as const
+                  ).map(([id, label]) => (
+                    <button
+                      key={id}
+                      role="tab"
+                      aria-selected={game === id}
+                      onClick={() => setGame(id)}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {game === "pairs" && (
+                  <GardenPairs key={save?.plant.id ?? "preview"} />
+                )}
+                {game === "pests" && <PestDefense />}
+                {game === "pollinate" && <Pollinator />}
+                {game === "quiz" && <Quiz key={save?.plant.id} />}
                 <details className="playLab">
                   <summary>{w("lab")}</summary>
                   <Lab />
@@ -408,8 +490,31 @@ export default function PocketHome() {
               </>
             )}
             {sheet === "shop" && <Decor />}
-            {sheet === "journal" && <Journal />}
-            {sheet === "impact" && <Impact />}
+            {sheet === "journal" && (
+              <>
+                <Timelapse />
+                <Journal />
+              </>
+            )}
+            {sheet === "impact" && (
+              <>
+                <Impact />
+                <ShareCard />
+                <CommunityGoal />
+                <PartnerPreview />
+              </>
+            )}
+            {sheet === "herbarium" && (
+              <Herbarium
+                onNewSeed={() => {
+                  if (save) setSeedSource(save.plant.id);
+                  close();
+                }}
+              />
+            )}
+            {sheet === "map" && <WorldMap />}
+            {sheet === "badges" && <Badges />}
+            {sheet === "threat" && <ThreatCard />}
             {sheet === "settings" && <Settings />}
             {sheet === "care" && save && (
               <>
@@ -421,14 +526,16 @@ export default function PocketHome() {
               <div className="questList">
                 <div className="questProgress" aria-live="polite">
                   <b>
-                    {questsDone === 2
+                    {questsDone === questKeys.length
                       ? t("Quests complete")
                       : t("Daily quests")}
                   </b>
-                  <span>{questsDone} / 2</span>
-                  <progress value={questsDone} max={2} />
+                  <span>
+                    {questsDone} / {questKeys.length}
+                  </span>
+                  <progress value={questsDone} max={questKeys.length} />
                 </div>
-                {(["inspect", "fact"] as const).map((key) => {
+                {questKeys.map((key) => {
                   const done = daily.includes(date + "-" + key);
                   return (
                     <button
@@ -442,13 +549,23 @@ export default function PocketHome() {
                       <b>
                         {key === "inspect"
                           ? t("Inspect the soil and leaves")
-                          : t("Read your plant fact")}
+                          : key === "fact"
+                            ? t("Read your plant fact")
+                            : save
+                              ? p(specialFor(save.plant.speciesId).label)
+                              : ""}
                       </b>
                       <small>15 XP</small>
                     </button>
                   );
                 })}
                 {save && <p>{p(catalog[save.plant.speciesId].fact)}</p>}
+                {save && (
+                  <p className="specialWhy">
+                    <Icon id="sprout" size={15} />{" "}
+                    {p(specialFor(save.plant.speciesId).why)}
+                  </p>
+                )}
               </div>
             )}
             {sheet === "backpack" && (
@@ -471,7 +588,17 @@ export default function PocketHome() {
                       {t("Care needs")}
                     </button>
                   )}
-                  {(["shop", "journal", "impact", "settings"] as const).map(
+                  {(
+                    [
+                      "shop",
+                      "journal",
+                      "impact",
+                      "herbarium",
+                      "map",
+                      "badges",
+                      "settings",
+                    ] as const
+                  ).map(
                     (k) => (
                       <button key={k} onClick={() => openFromPack(k)}>
                         <MenuIcon menu={k} />

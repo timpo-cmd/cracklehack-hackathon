@@ -4,6 +4,16 @@ Ein lokales Pflanzen-Begleiterspiel für CrackleHacks 2026. Beim Start wählst d
 
 ![Samenauswahl im Gewächshaus](docs/screenshots/desktop-nursery.png)
 
+## Spielfunktionen
+
+- **20 bedrohte Arten** mit naturgetreuen Illustrationen und einer Landschaft aus ihrer Heimat im Hintergrund. Die Pflanze wiegt sich im Wind und lässt bei Durst die Blätter hängen.
+- **Tagesaufgaben:** Kontrolle, Pflanzenfakt und eine artgerechte Spezialpflege (zum Beispiel Fliegenfalle füttern oder Kannenpflanze besprühen).
+- **Bedrohungs-Ereignisse:** Waldbrand, Wilderei, Dürre und weitere passend zur echten Bedrohung der Art. Die richtige Reaktion bringt XP.
+- **Spielen:** Gartenpaare, Schädlingsabwehr, Bestäuber und ein Artenquiz, jeweils mit Tagesbonus.
+- **Herbarium, Weltkarte und Abzeichen:** Ausgewachsene Arten werden gesammelt, die Karte zeigt die Herkunft aller 20 Arten.
+- **Real Roots:** Pflanzzusagen, Rettungskarte zum Teilen, Gemeinschaftsziel (vorerst nur lokal) und eine klar gekennzeichnete Partner-Vorschau.
+- **App:** Installierbar und offline nutzbar (im Produktionsbuild), Giess-Erinnerung, solange die App läuft, und Umzugscode für ein anderes Gerät. Konto und Cloud-Sync benötigen einen Server und sind als „kommt später“ markiert.
+
 ## Direkt in PyCharm spielen
 
 Der Produktionsbuild liegt im lokalen Projekt unter `dist/`. Öffne [tools/serve_preview.py](tools/serve_preview.py) in PyCharm und wähle **Run**. Öffne anschliessend **http://127.0.0.1:8000**. Der Starter benötigt nur Python 3 und bindet ausschliesslich an die lokale Loopback-Adresse. Nach einem frischen Git-Checkout zuerst den unten beschriebenen Build erstellen.

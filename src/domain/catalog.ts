@@ -2,6 +2,8 @@ import {
   endangered,
   rescueIds,
   type Form,
+  type Habitat,
+  type Hazard,
   type Look,
   type RedList,
 } from "./endangered";
@@ -81,6 +83,10 @@ export type SpeciesInfo = {
   region?: Pair;
   threat?: Pair;
   pests?: readonly Pest4[];
+  lat?: number;
+  lon?: number;
+  habitat?: Habitat;
+  hazard?: Hazard;
 };
 export const catalog = {
   basil: { ...herbs.basil, form: "basil" },

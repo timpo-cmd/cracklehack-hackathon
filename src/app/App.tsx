@@ -1,6 +1,7 @@
 import { useEffect } from "react";
 import { useGame } from "../store/gameStore";
 import PocketHome from "../features/PocketHome";
+import { useWateringReminder } from "./reminders";
 let audio: AudioContext | undefined;
 function chime() {
   try {
@@ -23,6 +24,7 @@ function chime() {
 }
 export default function App() {
   const { settings, mode } = useGame();
+  useWateringReminder();
   useEffect(() => {
     document.documentElement.lang = settings.locale;
     document.body.classList.toggle("still", settings.reducedMotion);

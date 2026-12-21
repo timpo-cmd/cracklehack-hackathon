@@ -2,12 +2,12 @@ import { useId } from "react";
 import type { Species } from "../domain/catalog";
 import { RescueCrown, rescueTop } from "./RescueCrown";
 
-const clay = ["#ffdfb5", "#f3af7e", "#c87450"];
+const clay = ["#e8b083", "#c98656", "#8a4f30"];
 const glazes: Record<string, string[]> = {
   clay,
-  sage: ["#e2edcd", "#a3c298", "#628d75"],
-  cream: ["#fffae0", "#eddaba", "#c1a582"],
-  "terracotta-glazed": ["#ffb783", "#e48a63", "#ac5645"],
+  sage: ["#e1e9d3", "#a9bd9c", "#66806a"],
+  cream: ["#f7f0e0", "#dccdb0", "#a3916f"],
+  "terracotta-glazed": ["#f2a77c", "#d27a50", "#93452f"],
 };
 const leafShape =
   "M0 0C4-15 14-26 28-28Q34-32 40-30Q49-33 62-33C59-22 52-9 40-5Q36-1 29-2Q17 5 0 0Z";
@@ -211,7 +211,10 @@ export default function PocketPlant({
         : [100, 83, 52, 40, 32][growth]);
   return (
     <svg
-      className="pocketPlant"
+      className={
+        "pocketPlant" +
+        (mood === "thirsty" || mood === "unwell" ? " droop" : "")
+      }
       viewBox={`46 ${top} 228 ${333 - top}`}
       role="img"
       aria-label={name}
@@ -223,12 +226,41 @@ export default function PocketPlant({
           <stop offset=".82" stopColor="#a9c667" />
           <stop offset="1" stopColor="#8ba951" />
         </radialGradient>
-        <linearGradient id={id + "pot"} x2="1" y2=".18">
-          <stop stopColor={glaze[1]} />
-          <stop offset=".25" stopColor={glaze[0]} />
-          <stop offset=".62" stopColor={glaze[1]} />
+        <linearGradient id={id + "pot"} x2="1" y2=".12">
+          <stop stopColor={glaze[2]} />
+          <stop offset=".16" stopColor={glaze[1]} />
+          <stop offset=".36" stopColor={glaze[0]} />
+          <stop offset=".64" stopColor={glaze[1]} />
           <stop offset="1" stopColor={glaze[2]} />
         </linearGradient>
+        <linearGradient id={id + "depth"} x2="0" y2="1">
+          <stop stopColor="#000" stopOpacity="0" />
+          <stop offset=".55" stopColor="#000" stopOpacity=".04" />
+          <stop offset="1" stopColor="#2a160a" stopOpacity=".28" />
+        </linearGradient>
+        <linearGradient id={id + "rim"} x2="1" y2=".1">
+          <stop stopColor={glaze[2]} />
+          <stop offset=".2" stopColor={glaze[1]} />
+          <stop offset=".42" stopColor={glaze[0]} />
+          <stop offset=".75" stopColor={glaze[1]} />
+          <stop offset="1" stopColor={glaze[2]} />
+        </linearGradient>
+        <radialGradient id={id + "mouth"} cy=".7" r=".7">
+          <stop stopColor="#3b2516" />
+          <stop offset="1" stopColor={glaze[2]} />
+        </radialGradient>
+        <radialGradient id={id + "soil"} cx=".45" cy=".4" r=".7">
+          <stop stopColor="#5b4030" />
+          <stop offset=".7" stopColor="#3c2a1e" />
+          <stop offset="1" stopColor="#24180f" />
+        </radialGradient>
+        <filter id={id + "soft"} x="-30%" y="-80%" width="160%" height="260%">
+          <feGaussianBlur stdDeviation="5" />
+        </filter>
+        <filter id={id + "soft2"} x="-20%" y="-60%" width="140%" height="220%">
+          <feGaussianBlur stdDeviation="1.6" />
+        </filter>
+
         <linearGradient id={id + "lustre"} x2=".4" y2="1">
           <stop stopColor="#f3eb96" stopOpacity=".65" />
           <stop offset="1" stopColor="#498056" stopOpacity=".35" />
@@ -255,82 +287,86 @@ export default function PocketPlant({
           />
         </g>
       </defs>
-      <ellipse cx="160" cy="314" rx="96" ry="15" fill={paint("shade")} />
-      <ellipse cx="160" cy="314" rx="57" ry="5" fill="#5e7c51" opacity=".23" />
+      {/* Sunlight comes from the upper left: a long, soft shadow falls right. */}
+      <path
+        d="M114 304Q160 318 208 304L318 326Q262 352 150 340Z"
+        fill="#28321f"
+        opacity=".3"
+        filter={paint("soft")}
+      />
+      <ellipse
+        cx="161"
+        cy="312"
+        rx="50"
+        ry="6"
+        fill="#1f2a18"
+        opacity=".35"
+        filter={paint("soft")}
+      />
       {saucer && (
-        <g stroke="#79583d" strokeWidth="2">
-          <path d="M99 306q60-13 122 0l-5 7q-55 13-112 0Z" fill="#b98b63" />
-          <ellipse cx="160" cy="305" rx="61" ry="7" fill="#ddb18b" />
+        <g>
+          <path d="M99 306q60-13 122 0l-5 7q-55 13-112 0Z" fill={paint("rim")} />
+          <ellipse cx="160" cy="305" rx="61" ry="7" fill={glaze[0]} opacity=".7" />
         </g>
       )}
       <g strokeLinejoin="round" strokeLinecap="round">
         <path
           d="M106 237Q109 263 119 295Q123 309 139 311Q159 315 182 311Q198 308 202 295L215 237Z"
           fill={paint("pot")}
-          stroke="#694d3b"
-          strokeWidth="3"
         />
         <path
-          d="M111 254Q158 264 210 253L208 260Q162 271 113 260Z"
-          fill="#9d5f46"
-          opacity=".25"
+          d="M106 237Q109 263 119 295Q123 309 139 311Q159 315 182 311Q198 308 202 295L215 237Z"
+          fill={paint("depth")}
         />
         <path
-          d="M120 262q2 15 7 26"
+          d="M108 252Q160 264 213 252L212 258Q160 271 109 258Z"
+          fill="#3a1f10"
+          opacity=".22"
+          filter={paint("soft2")}
+        />
+        <path
+          d="M124 262q3 18 9 32"
           fill="none"
-          stroke="#fff2d8"
-          opacity=".86"
-          strokeWidth="3.7"
+          stroke="#fff4e4"
+          opacity=".32"
+          strokeWidth="6"
+          filter={paint("soft2")}
         />
-        <path
-          d="M131 301q27 9 58 0"
-          fill="none"
-          stroke="#a5684d"
-          opacity=".42"
-          strokeWidth="2"
-        />
-        {<g
+        <g
           transform="translate(162 282)"
           fill="none"
-          stroke="#a77754"
-          opacity=".57"
+          stroke={glaze[2]}
+          opacity=".55"
           strokeWidth="1.8"
         >
           <path d="M0 7Q1 1 0-2Q-9 0-12-8Q-2-10 0-2Q2-13 12-13Q12-3 1-2M-7 10Q0 13 7 9" />
-        </g>}
+        </g>
         <path
           d="M99 230Q101 218 159 218Q219 218 222 230L221 243Q220 252 159 254Q100 252 99 243Z"
-          fill={paint("pot")}
-          stroke="#694d3b"
-          strokeWidth="3"
+          fill={paint("rim")}
         />
-        <ellipse
-          cx="160"
-          cy="230"
-          rx="55"
-          ry="9"
-          fill="#715039"
-          stroke="#77533e"
-          strokeWidth="1.8"
+        <path
+          d="M100 236Q160 246 221 236"
+          fill="none"
+          stroke="#fff3e2"
+          opacity=".35"
+          strokeWidth="2"
         />
-        {[113, 121, 133, 151, 171, 180, 196, 206].map((x, i) => (
+        <ellipse cx="160" cy="230" rx="56" ry="9.5" fill={paint("mouth")} />
+        <ellipse cx="160" cy="231.5" rx="51" ry="7.4" fill={paint("soil")} />
+        {[118, 127, 139, 150, 166, 178, 190, 201].map((x, i) => (
           <ellipse
             key={x}
             cx={x}
             cy={231 + (i % 3) - 1}
-            rx={2.8 + (i % 2)}
-            ry="1.4"
-            fill={i % 2 ? "#bd936b" : "#513c2b"}
+            rx={i % 3 ? 1.8 : 3}
+            ry={i % 3 ? 1.1 : 1.8}
+            fill={i % 3 ? "#5a3f2c" : "#c9a27d"}
+            opacity=".85"
           />
         ))}
-        <path
-          d="M105 241q27 9 68 7"
-          stroke="#fff0cf"
-          opacity=".72"
-          strokeWidth="2.6"
-          fill="none"
-        />
         <g key={reaction} className={reaction ? "plantBounce" : undefined}>
+          <g className="plantSway">
           {rescue ? (
             <RescueCrown species={species} stage={growth} id={id} />
           ) : (
@@ -339,6 +375,7 @@ export default function PocketPlant({
               <Crown species={species} stage={growth} id={id} />
             </g>
           )}
+          </g>
         </g>
         {gesture && reaction > 0 && (
           <g

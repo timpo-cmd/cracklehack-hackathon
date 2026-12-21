@@ -12,6 +12,7 @@ import {
   type Pest,
 } from "./catalog";
 import { H, D, local, climate } from "./time";
+import { threatToday } from "./activities";
 import type { Save, Settings, Mode } from "../persistence/schema";
 export const clamp = (v: number, min = 0, max = 100) =>
   Math.min(max, Math.max(min, v));
@@ -83,6 +84,7 @@ export function createPlant(
       pairGame: { bestMoves: null, lastWin: null },
       completedExperimentIds: [],
       facts: [],
+      quizzes: [],
     },
     journal: [
       {
@@ -273,7 +275,18 @@ export type Action =
   | { type: "equip"; value: Cosmetic }
   | { type: "lab"; value: Experiment }
   | { type: "settings"; value: Settings }
-  | { type: "fertilize" | "affection" | "inspect" | "treat" | "fact" | "skip" };
+  | { type: "threat" | "quiz"; value: number }
+  | { type: "game"; value: "pests" | "pollinate"; score: number }
+  | {
+      type:
+        | "fertilize"
+        | "affection"
+        | "inspect"
+        | "treat"
+        | "fact"
+        | "skip"
+        | "special";
+    };
 export function act(old: Save, action: Action, now: number): Save {
   const s = structuredClone(advanceSimulation(old, now)),
     p = s.plant,
@@ -285,7 +298,57 @@ export function act(old: Save, action: Action, now: number): Save {
   let xp = 0,
     key: string = action.type;
   const initialLevel = level(g.xp).n;
+  // Marks a once-per-day task done; false when it was already done today.
+  const once = (task: string) => {
+    const k = date + "-" + task;
+    if (g.completedTaskKeys.includes(k)) return false;
+    g.completedTaskKeys = g.completedTaskKeys.filter((x) => x.startsWith(date));
+    g.completedTaskKeys.push(k);
+    return true;
+  };
   switch (action.type) {
+    case "special": {
+      if (!once("special")) return s;
+      xp = 15;
+      const form = a.form;
+      if (form === "conifer") e.temperatureC = a.t;
+      else if (form === "araucaria") e.lightDose = clamp(e.lightDose + 6);
+      else if (form === "palm") e.lightDose = clamp(e.lightDose + 8);
+      else if (form === "aloe") e.lightSetting = "bright";
+      else if (form === "flytrap") e.nutrients = clamp(e.nutrients + 12);
+      else if (form === "pitcher") e.humidityPercent = clamp(e.humidityPercent + 12);
+      else if (form === "dragon") e.humidityPercent = clamp(e.humidityPercent + 8);
+      else if (form === "rosette") p.bond = clamp(p.bond + 3);
+      else if (form !== "cactus") p.health = clamp(p.health + 2);
+      break;
+    }
+    case "threat": {
+      const event = threatToday(p.speciesId, p.id, date, s.mode === "demo");
+      if (!event || !Number.isInteger(action.value) || !once("threat")) return s;
+      if (action.value === 0) {
+        xp = 15;
+        p.bond = clamp(p.bond + 2);
+        key = "threatOk";
+      } else key = "threatMiss";
+      break;
+    }
+    case "quiz":
+      if (action.value !== 3 || g.quizzes.includes(p.speciesId)) return s;
+      g.quizzes.push(p.speciesId);
+      xp = 15;
+      key = "quizPassed";
+      break;
+    case "game":
+      if (
+        !Number.isSafeInteger(action.score) ||
+        action.score < 3 ||
+        !["pests", "pollinate"].includes(action.value) ||
+        !once("game-" + action.value)
+      )
+        return s;
+      xp = Math.min(10, action.score);
+      key = "gameBonus";
+      break;
     case "settings":
       s.settings = action.value;
       return s;
@@ -416,16 +479,8 @@ export function act(old: Save, action: Action, now: number): Save {
       p.lastCareAt = t;
     }
   }
-  if (["inspect", "fact"].includes(action.type)) {
-    const task = date + "-" + action.type;
-    if (!g.completedTaskKeys.includes(task)) {
-      g.completedTaskKeys = g.completedTaskKeys.filter((k) =>
-        k.startsWith(date),
-      );
-      g.completedTaskKeys.push(task);
-      xp += 15;
-    }
-  }
+  if ((action.type === "inspect" || action.type === "fact") && once(action.type))
+    xp += 15;
   if (xp) reward(s, xp);
   log(s, key);
   if (level(g.xp).n > initialLevel) log(s, "levelUp");

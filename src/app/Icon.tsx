@@ -20,6 +20,9 @@ const paths: Record<string, string> = {
   lock: "M5 10h14v11H5z M8 10V7a4 4 0 0 1 8 0v3",
   book: "M12 6Q6 2 2 4v15q6-2 10 2 4-4 10-2V4q-6-2-10 2v15",
   sprout: "M12 21v-8 M12 16Q3 16 2 7q10 0 10 9 M12 13q0-10 10-10-1 9-10 10",
+  globe: "M12 3a9 9 0 1 0 .01 0 M3 12h18 M12 3q-5 9 0 18 M12 3q5 9 0 18",
+  star: "m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z",
+  alert: "M12 3 2 20h20z M12 10v4 M12 17v.5",
   care: "M3 8h11v10H4z M14 11l6-5 2 2-8 9 M3 9Q-1 6 2 5h3",
 };
 export default function Icon({ id, size = 19 }: { id: string; size?: number }) {

@@ -72,6 +72,7 @@ test("handheld layout, care actions and saved progression", async ({
     .getByRole("button", { name: /Inspect the soil and leaves/ })
     .click();
   await page.getByRole("button", { name: /Read your plant fact/ }).click();
+  await page.getByRole("button", { name: /Give a cool, bright rest/ }).click();
   await close(page);
   await expect(page.locator(".questCount")).toHaveText("✓");
   await pack(page, "Settings");

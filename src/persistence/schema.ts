@@ -83,8 +83,14 @@ export const schema = z
         .max(8),
       achievementIds: z.array(z.enum(milestones)).max(milestones.length),
       completedTaskKeys: z
-        .array(z.string().regex(/^\d{4}-\d{2}-\d{2}-(inspect|fact)$/))
-        .max(2),
+        .array(
+          z
+            .string()
+            .regex(
+              /^\d{4}-\d{2}-\d{2}-(inspect|fact|special|threat|game-pests|game-pollinate)$/,
+            ),
+        )
+        .max(6),
       pairGame: z
         .object({
           bestMoves: z
@@ -98,6 +104,7 @@ export const schema = z
         .default({ bestMoves: null, lastWin: null }),
       completedExperimentIds: z.array(z.enum(["light", "moisture"])).max(2),
       facts: z.array(z.enum(speciesIds)).max(speciesIds.length),
+      quizzes: z.array(z.enum(speciesIds)).max(speciesIds.length).default([]),
     }),
     journal: z
       .array(z.object({ id, timestamp: time, messageKey: id, type: id }))

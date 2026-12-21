@@ -17,6 +17,7 @@ import {
 import { local, D, H, climate } from "../domain/time";
 import { importSave } from "../persistence/schema";
 import { respond } from "../domain/personality";
+import { quizFor, threatToday } from "../domain/activities";
 const now = Date.UTC(2026, 2, 28, 12);
 const plant = () =>
   createPlant(
@@ -172,6 +173,41 @@ describe("greenhouse", () => {
     expect(s.impact.map((i) => i.milestoneId)).toEqual(["mature"]);
     expect(s.impact[0].status).toBe("virtual");
     expect(importSave(JSON.stringify(s), "normal")).toEqual(s);
+  });
+  it("runs species care, threats, quizzes and minigames once per day", () => {
+    let s = createPlant("dionaea", "Fly", now, 5, "demo", defaultPrefs(), "fly");
+    const nutrients = s.plant.environment.nutrients;
+    s = act(s, { type: "special" }, now);
+    expect(s.plant.environment.nutrients).toBeGreaterThan(nutrients);
+    const xp = s.progression.xp;
+    s = act(s, { type: "special" }, now);
+    expect(s.progression.xp).toBe(xp);
+    expect(threatToday("dionaea", "fly", "2026-03-28", true)).not.toBeNull();
+    s = act(s, { type: "threat", value: 0 }, now);
+    expect(s.journal[0].messageKey).toBe("threatOk");
+    s = act(s, { type: "threat", value: 0 }, now);
+    expect(s.journal[0].messageKey).toBe("threatOk");
+    expect(quizFor("dionaea")).toHaveLength(3);
+    for (const q of quizFor("dionaea")) expect(q.options).toHaveLength(3);
+    s = act(s, { type: "quiz", value: 2 }, now);
+    expect(s.progression.quizzes).toEqual([]);
+    s = act(s, { type: "quiz", value: 3 }, now);
+    expect(s.progression.quizzes).toEqual(["dionaea"]);
+    s = act(s, { type: "game", value: "pests", score: 2 }, now);
+    s = act(s, { type: "game", value: "pests", score: 8 }, now);
+    s = act(s, { type: "game", value: "pests", score: 9 }, now);
+    expect(s.journal.filter((j) => j.messageKey === "gameBonus")).toHaveLength(1);
+    expect(importSave(JSON.stringify(s), "demo")).toEqual(s);
+  });
+  it("builds a valid quiz for every rescue species", () => {
+    for (const id of rescueIds) {
+      const qs = quizFor(id);
+      expect(qs).toHaveLength(3);
+      for (const q of qs) {
+        expect(new Set(q.options.map((o) => o[0])).size).toBe(3);
+        expect(q.correct).toBeGreaterThanOrEqual(0);
+      }
+    }
   });
   it("preserves a streak across one rest day", () => {
     let s = act(plant(), { type: "inspect" }, now);
