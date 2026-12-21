@@ -1,0 +1,1239 @@
+.pocketApp {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+}
+.plantScreen {
+  --paper: #fffffb;
+  --shadow: 0 3px 9px #4c654021;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  width: 100%;
+  margin: 0;
+  padding: 0;
+  color: #233520;
+  background: radial-gradient(
+    ellipse at 38% 32%,
+    #fff9dc,
+    #edf5dc 58%,
+    #e3efdb
+  );
+}
+.plantScreen::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  top: 58%;
+  bottom: -26%;
+  left: -35%;
+  width: 170%;
+  border-radius: 50% 50% 0 0 / 21% 21% 0 0;
+  background: linear-gradient(165deg, #bcd699, #a4c48b 62%, #95b582);
+}
+.plantScreen button {
+  font-family: inherit;
+  margin: 0;
+  color: inherit;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+.plantScreen button:active {
+  translate: 0 1px;
+}
+.plantLayout {
+  position: relative;
+  display: grid;
+  align-items: stretch;
+  gap: 8px;
+  grid-template-areas: "title" "meadow" "vitals" "score" "unlock" "actions";
+  grid-template-rows: auto minmax(210px, 1fr) auto auto auto auto;
+  width: min(100%, 500px);
+  min-height: 100svh;
+  margin: auto;
+  padding: max(14px, env(safe-area-inset-top)) 14px
+    max(12px, env(safe-area-inset-bottom));
+}
+.plantHabitat,
+.careMenu {
+  display: contents;
+}
+.plantHeading {
+  grid-area: title;
+  text-align: center;
+  min-width: 0;
+  align-self: center;
+}
+.plantTitle {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font:
+    750 clamp(25px, 7vw, 35px)/1.12 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  letter-spacing: -0.045em;
+}
+.plantHeading p {
+  margin: 4px 0 0;
+  font-size: 13px;
+  font-weight: 600;
+  color: #52644a;
+}
+.scoreRow {
+  grid-area: score;
+  display: grid;
+  grid-template-columns: minmax(0, 1.8fr) minmax(85px, 1fr);
+  gap: 9px;
+}
+.scoreRow button,
+.plantScreen .unlockCard,
+.actionTray {
+  background: var(--paper);
+  border: 1px solid #657a4d24;
+  border-radius: 20px;
+  box-shadow: var(--shadow);
+}
+.scoreRow button:hover:not(:disabled),
+.plantScreen .unlockCard:hover:not(:disabled) {
+  background: #fcfff4;
+}
+.levelCard {
+  padding: 11px 14px;
+  display: grid;
+  gap: 7px;
+  align-content: center;
+}
+.levelCaption,
+.streakCard span {
+  display: flex;
+  align-items: center;
+}
+.levelCaption {
+  justify-content: space-between;
+  gap: 4px;
+}
+.levelCaption b {
+  font-size: clamp(17px, 4.6vw, 23px);
+  line-height: 1;
+}
+.levelCaption small {
+  color: #566650;
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+}
+.xpTrack {
+  position: relative;
+  height: 15px;
+  background: #625f81;
+  border-radius: 10px;
+  box-shadow: inset 0 2px 3px #3937476b;
+}
+.xpTrack i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(
+    95deg,
+    #ce8ce7,
+    #f7ae72,
+    #ffdc73,
+    #96db91,
+    #61d3d7
+  );
+  transition: width 0.3s;
+}
+.xpTrack strong {
+  position: absolute;
+  left: 4px;
+  top: 50%;
+  transform: translateY(-50%);
+  font: 900 15px/1 Arial;
+  color: #b6eff0;
+  -webkit-text-stroke: 2px #45394f;
+  paint-order: stroke fill;
+}
+.streakCard {
+  display: grid;
+  align-content: center;
+  justify-content: center;
+  padding: 5px 10px;
+}
+.streakCard span {
+  gap: 6px;
+  justify-content: center;
+  font-weight: 730;
+  font-size: 16px;
+  line-height: 1.15;
+}
+.streakCard span + span {
+  border-top: 1px solid #e5e9da;
+  margin-top: 3px;
+  padding-top: 3px;
+  font-size: 13px;
+}
+.streakCard svg {
+  width: 22px;
+  height: 22px;
+}
+.streakCard span + span svg {
+  width: 16px;
+  height: 16px;
+}
+.vitals {
+  grid-area: vitals;
+  display: flex;
+  justify-content: space-evenly;
+  gap: 4px;
+}
+.vitals button {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 0;
+  padding: 4px;
+  background: transparent;
+  border-radius: 12px;
+}
+.vitals span {
+  display: grid;
+  text-align: left;
+  margin: 0;
+}
+.vitals small {
+  font-size: 13px;
+  font-weight: 450;
+}
+.vitals b {
+  font-size: 15px;
+}
+.vitals svg {
+  height: 27px;
+  width: 27px;
+  border-radius: 50%;
+}
+.plantScreen .meadow {
+  grid-area: meadow;
+  min-width: 0;
+  min-height: 0;
+  position: relative;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: transparent;
+  padding: 6px 0 2px;
+  overflow: visible;
+}
+.plantScreen .meadow:hover {
+  background: transparent;
+}
+.plantScreen .meadow::before,
+.seedCompanion::before {
+  content: "";
+  position: absolute;
+  inset: -4% -2%;
+  pointer-events: none;
+  background: radial-gradient(
+    ellipse at 50% 44%,
+    #fffbdca8 0%,
+    #fff9d755 42%,
+    transparent 69%
+  );
+}
+.pocketPlant {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  filter: drop-shadow(0 5px 4px #4d633820);
+  overflow: visible;
+}
+.careToast {
+  grid-area: meadow;
+  pointer-events: none;
+}
+.plantScreen .unlockCard {
+  grid-area: unlock;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  text-align: left;
+  padding: 7px 12px;
+  border-radius: 14px;
+  background: #f4f9df;
+}
+.rewardIcon {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: #397050;
+  background: #dcefc6;
+}
+.unlockCard small,
+.unlockCard b {
+  display: block;
+}
+.unlockCard small {
+  font-size: 11px;
+  font-weight: 600;
+  color: #526549;
+}
+.unlockCard b {
+  font-size: 15px;
+}
+.unlockCard strong {
+  flex: none;
+  margin-left: auto;
+  padding: 4px 8px;
+  border-radius: 9px;
+  background: #e0ebcc;
+  font-size: 12px;
+}
+.actionTray {
+  grid-area: actions;
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px 4px;
+  padding: 20px 8px 9px;
+  margin-top: 14px;
+}
+.plantScreen .questTab {
+  position: absolute;
+  top: 0;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  min-height: 32px;
+  white-space: nowrap;
+  border: 0;
+  border-radius: 11px;
+  background: #ffdb80;
+  box-shadow: 0 2px 5px #4b513021;
+  font-size: 13px;
+  text-transform: uppercase;
+}
+.questTab::before {
+  content: "";
+  position: absolute;
+  inset: -6px 0;
+}
+.questTab svg {
+  width: 19px;
+  height: 19px;
+  border-radius: 50%;
+}
+.questCount {
+  padding: 2px 5px;
+  border-radius: 7px;
+  background: #ffefb8;
+  font-size: 11px;
+}
+.plantScreen .toyAction {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px;
+  border: 0;
+  background: transparent;
+}
+.toyAction svg {
+  width: clamp(45px, min(18vw, 8svh), 85px);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  transition: transform 0.15s;
+}
+.toyAction:hover svg {
+  transform: scale(1.05);
+}
+.toyAction b {
+  font-size: clamp(14px, 4vw, 18px);
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.careToast:not(:empty),
+.plantScreen .saveAlert {
+  z-index: 2;
+  padding: 8px 12px;
+  border: 1px solid #84966346;
+  border-radius: 14px;
+  background: #fffef2;
+  box-shadow: var(--shadow);
+  text-align: center;
+  font-size: 14px;
+}
+.careToast:not(:empty) {
+  grid-area: meadow;
+  align-self: end;
+  justify-self: center;
+  margin: 0 5px;
+  pointer-events: none;
+}
+.careToast b {
+  white-space: nowrap;
+  color: #39784a;
+}
+.plantScreen .saveAlert {
+  position: absolute;
+  bottom: 8px;
+  left: 4%;
+  right: 4%;
+}
+@media (min-width: 780px), (min-width: 600px) and (max-height: 520px) {
+  .plantLayout {
+    width: min(1240px, 100%);
+    min-height: max(540px, 100svh);
+    padding: clamp(20px, 5vh, 52px) clamp(24px, 4vw, 54px);
+    gap: clamp(20px, 4vw, 62px);
+    grid-template: "habitat desk" auto / minmax(0, 1fr) clamp(
+        280px,
+        29vw,
+        355px
+      );
+    align-content: center;
+  }
+  .plantHabitat {
+    grid-area: habitat;
+    display: grid;
+    grid-template-areas: "title" "meadow" "vitals";
+    grid-template-rows: auto minmax(280px, 1fr) auto;
+    min-width: 0;
+    gap: 14px;
+  }
+  .plantHeading {
+    text-align: center;
+  }
+  .plantTitle {
+    font-size: clamp(28px, 3vw, 43px);
+  }
+  .plantHeading p {
+    font-size: 16px;
+  }
+  .vitals {
+    justify-content: center;
+    gap: clamp(10px, 2vw, 30px);
+  }
+  .vitals button {
+    background: #ffffff8c;
+    border: 1px solid #e0e8d4;
+    padding: 7px 12px;
+  }
+  .plantScreen .meadow {
+    min-height: clamp(290px, 58svh, 560px);
+  }
+  .careMenu {
+    grid-area: desk;
+    display: grid;
+    grid-template-areas: "score" "unlock" "actions";
+    gap: 14px;
+    align-content: center;
+  }
+  .scoreRow {
+    gap: 12px;
+  }
+  .scoreRow button {
+    min-height: 68px;
+  }
+  .levelCaption small {
+    font-size: 13px;
+  }
+  .plantScreen .unlockCard {
+    padding: 12px 16px;
+    border-radius: 18px;
+  }
+  .unlockCard b {
+    font-size: 18px;
+  }
+  .actionTray {
+    padding: 28px 10px 16px;
+    gap: 12px;
+    border-radius: 24px;
+  }
+  .toyAction svg {
+    width: clamp(50px, min(5vw, 7svh), 65px);
+  }
+  .careToast:not(:empty) {
+    align-self: end;
+  }
+}
+@media (max-width: 779px) and (min-height: 720px) {
+  .plantLayout {
+    padding-top: max(24px, env(safe-area-inset-top));
+    gap: 12px;
+    grid-template-rows: auto minmax(315px, 1fr) auto auto auto auto;
+  }
+
+  .actionTray {
+    padding-block: 24px 14px;
+    gap: 12px 4px;
+  }
+}
+.plantBounce {
+  transform-origin: 160px 230px;
+  animation: hello 0.54s ease-in-out;
+}
+@keyframes hello {
+  35% {
+    transform: rotate(-4deg) translateY(-5px);
+  }
+  72% {
+    transform: rotate(3deg);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .plantBounce,
+  .toyAction svg,
+  .xpTrack i {
+    animation: none;
+    transition: none;
+  }
+}
+.still .plantBounce {
+  animation: none;
+}
+.pocketSheet {
+  position: fixed;
+  width: min(430px, calc(100vw - 24px));
+  max-height: min(85svh, 760px);
+  padding: 0;
+  border: 1px solid #dfe5d5;
+  border-radius: 24px;
+  color: #2d402d;
+  background: #f8fbf2;
+  box-shadow: 0 16px 70px #131c1b45;
+  overscroll-behavior: contain;
+}
+.pocketSheet::backdrop {
+  background: #22312066;
+  backdrop-filter: blur(5px);
+}
+.sheetBody {
+  padding: 0 18px 18px;
+}
+.sheetHeader {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  padding: 14px 0 10px;
+  background: #f8fbf2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.sheetHeader h2 {
+  font:
+    750 23px/1.25 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  margin: 0;
+}
+.closeSheet {
+  font: 26px/1 Arial;
+  color: #41583a;
+  width: 42px;
+  height: 42px;
+  padding: 0;
+  border-radius: 50%;
+  background: #edf3e5;
+}
+.sheetBody > h1,
+.sheetBody > .carePanel > .careSummary {
+  display: none;
+}
+.sheetBody .cards,
+.sheetBody .careGrid,
+.sheetBody .labs {
+  grid-template-columns: 1fr;
+}
+.sheetBody .panel {
+  padding: 14px;
+}
+.sheetBody .carePanel {
+  margin: 0;
+}
+.sheetBody .metaStrip {
+  flex-wrap: wrap;
+}
+.sheetBody .decorPreview {
+  height: 180px;
+}
+.sheetBody .options {
+  flex-wrap: wrap;
+}
+.sheetBody .row {
+  flex-wrap: wrap;
+}
+.packMenu,
+.questList {
+  display: grid;
+  gap: 8px;
+}
+.packMenu {
+  grid-template-columns: 1fr 1fr;
+}
+.questList button {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  padding: 12px;
+  text-align: left;
+}
+.questList small {
+  margin-left: auto;
+  flex-shrink: 0;
+}
+.inventory {
+  padding: 12px 0;
+}
+.inventory p {
+  margin: 4px 0 10px;
+}
+@media (max-width: 480px) {
+  .pocketSheet {
+    max-height: 90svh;
+  }
+}
+.plantScreen[data-room="window"] {
+  background: radial-gradient(ellipse at 72% 22%, #fff6ce, #eef6dd 75%);
+}
+.plantScreen[data-room="cottage"] {
+  background: radial-gradient(ellipse at 25% 32%, #fff0de, #f7e1d4);
+}
+.plantScreen[data-room="cottage"]::before {
+  background: linear-gradient(145deg, #b3c388, #92ad75);
+}
+.pairsGame {
+  padding: 14px;
+  border: 1px solid #dce5ce;
+  border-radius: 18px;
+  background: #fffefa;
+}
+.pairsHeading,
+.pairScores {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pairsHeading h3 {
+  font:
+    750 21px/1.2 "Helvetica Neue",
+    Arial,
+    sans-serif;
+  margin: 0;
+}
+.gameBonus {
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: #fff0bd;
+  color: #69511a;
+  font-size: 12px;
+  font-weight: 650;
+}
+.pairsGame p {
+  margin: 8px 0 13px;
+}
+.pairBoard {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+}
+.pairBoard button {
+  min-height: 62px;
+  aspect-ratio: 1.25;
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  border: 2px solid #83ab6c;
+  border-radius: 14px;
+  box-shadow: 0 2px #8aa276;
+  color: #416538;
+  background: repeating-linear-gradient(
+    130deg,
+    #daedbf 0 10px,
+    #e3f1cb 10px 20px
+  );
+}
+.pairBoard button.flipped {
+  background: #fff8dc;
+  border-color: #e5c66f;
+}
+.pairBoard button.matched {
+  background: #e2f0d6;
+  opacity: 0.72;
+}
+.pairBoard .pocketIcon {
+  width: 34px;
+  height: 36px;
+  border-radius: 50%;
+}
+.pairScores {
+  margin: 12px 0 0;
+  font-size: 14px;
+}
+.pairResult {
+  margin: 7px 0;
+  color: #4b6844;
+  font-size: 14px;
+  font-weight: 650;
+}
+.playLab {
+  margin-top: 14px;
+}
+.playLab summary {
+  padding: 10px;
+  font-weight: 650;
+  cursor: pointer;
+}
+.questProgress {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 2px;
+}
+.questProgress progress {
+  width: 100%;
+  grid-column: 1/-1;
+  accent-color: #77a45b;
+}
+
+@media (min-width: 600px) and (max-height: 520px) {
+  .plantLayout {
+    min-height: 100svh;
+    gap: 18px;
+    padding: 12px 18px;
+    grid-template-columns: minmax(0, 1fr) minmax(250px, 1fr);
+  }
+  .plantHabitat {
+    gap: 4px;
+    grid-template-rows: auto minmax(130px, 1fr) auto;
+  }
+  .plantTitle {
+    font-size: 29px;
+  }
+  .vitals {
+    gap: 4px;
+    justify-content: space-between;
+  }
+  .vitals button {
+    padding: 3px;
+  }
+  .plantScreen .meadow {
+    min-height: 145px;
+  }
+  .vitals svg {
+    width: 21px;
+    height: 21px;
+  }
+  .careMenu {
+    gap: 6px;
+  }
+  .scoreRow button {
+    min-height: 52px;
+  }
+  .plantScreen .unlockCard {
+    padding: 4px 8px;
+  }
+  .actionTray {
+    gap: 4px;
+    padding: 17px 5px 7px;
+  }
+  .toyAction svg {
+    width: 42px;
+  }
+  .toyAction b {
+    font-size: 14px;
+  }
+}
+
+/* Seed selection */
+.seedLanding {
+  min-height: 100svh;
+  width: min(100%, 1220px);
+  margin: 0 auto;
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(310px, 0.7fr);
+  align-content: center;
+  align-items: center;
+  gap: clamp(24px, 5vw, 68px);
+  padding: 84px clamp(20px, 4vw, 55px) 48px;
+}
+.seedTools {
+  position: absolute;
+  inset: 16px clamp(18px, 4vw, 48px) auto;
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+}
+.seedTools button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 0 12px;
+  min-width: 44px;
+  min-height: 44px;
+  border-radius: 16px;
+  background: #fffffb;
+  border: 1px solid #dae4cf;
+  box-shadow: var(--shadow);
+}
+.seedHabitat {
+  text-align: center;
+  min-width: 0;
+}
+.seedHabitat .plantTitle {
+  font-size: clamp(26px, 3vw, 39px);
+  white-space: normal;
+}
+.seedCompanion {
+  height: clamp(210px, 38vh, 360px);
+  position: relative;
+  margin-top: 18px;
+}
+.seedCompanion .pocketPlant {
+  width: min(100%, 460px);
+  height: 118%;
+  transform: translate(-50%, -45%);
+}
+.plantForm {
+  display: grid;
+  gap: 18px;
+  padding: clamp(16px, 2.5vw, 28px);
+  border: 1px solid #dae4ce;
+  border-radius: 28px;
+  background: var(--paper);
+  box-shadow: 0 8px 22px #4e6b4024;
+}
+.seedChoices {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 9px;
+}
+.plantScreen .seedPacket {
+  --packet: #dceec9;
+  position: relative;
+  min-width: 0;
+  padding: 8px 4px 10px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: flex-start;
+  gap: 4px;
+  border: 2px solid transparent;
+  border-radius: 12px;
+  background: var(--packet);
+  color: #2a4227;
+  line-height: 1.15;
+  box-shadow: inset 0 -3px #395b2812;
+}
+.plantScreen .seedPacket:hover {
+  background: var(--packet);
+}
+.seedPacket.chives {
+  --packet: #e0e0f1;
+}
+.seedPacket.sunflower {
+  --packet: #fff0bd;
+}
+.seedPacket::before {
+  content: "";
+  height: 4px;
+  width: 84%;
+  border-block: 1px dashed #45573845;
+}
+.seedPacket .packetArt {
+  display: block;
+  width: min(100%, 84px);
+  aspect-ratio: 1;
+}
+.packetArt svg {
+  width: 100%;
+  height: 100%;
+}
+.seedPacket b {
+  font-size: clamp(13px, 1.6vw, 16px);
+  overflow-wrap: anywhere;
+}
+.plantScreen .seedPacket[aria-pressed="true"] {
+  border-color: #4d8050;
+  box-shadow: 0 0 0 2px #cde3bc;
+}
+.packetCheck {
+  position: absolute;
+  top: 3px;
+  right: 3px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  width: 19px;
+  height: 19px;
+  color: white;
+  background: #47774b;
+}
+.seedNote {
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f3f7e9;
+}
+.seedNote div {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.seedNote p {
+  margin: 6px 0 0;
+  line-height: 1.4;
+  font-size: 14px;
+}
+.plantForm label {
+  display: grid;
+  gap: 5px;
+  font-size: 14px;
+  font-weight: 650;
+}
+.plantForm input {
+  min-width: 0;
+  padding: 10px 13px;
+  border: 1px solid #bccdb6;
+  border-radius: 12px;
+  background: #fff;
+  font-size: 16px;
+}
+.plantScreen .plantSubmit,
+.sheetBody .primary {
+  background: #ffdc85;
+  border: 1px solid #e5bb61;
+  color: #3e381d;
+  border-radius: 14px;
+  padding: 11px 16px;
+  font-weight: 750;
+}
+.plantScreen .plantSubmit {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  min-height: 46px;
+}
+.plantScreen .plantSubmit:hover:not(:disabled),
+.sheetBody .primary:hover:not(:disabled) {
+  background: #ffcf64;
+}
+@media (max-width: 760px) {
+  .seedLanding {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    width: min(480px, 100%);
+    padding: 63px 14px max(16px, env(safe-area-inset-bottom));
+  }
+  .seedTools {
+    top: 10px;
+    right: 14px;
+  }
+  .seedHabitat .plantTitle {
+    font-size: 30px;
+  }
+  .seedCompanion {
+    margin-top: 3px;
+    height: clamp(160px, 31svh, 285px);
+  }
+  .plantForm {
+    gap: 12px;
+  }
+}
+
+/* Menus share the game's card, icon and reward colours. */
+.pocketSheet {
+  --serif: "Helvetica Neue", Arial, sans-serif;
+  --forest: #436b43;
+  --sheetAccent: #e6f2d8;
+  --sheetPaper: #fffefa;
+  width: min(500px, calc(100vw - 32px));
+  max-height: min(87svh, 800px);
+  border-radius: 25px;
+  background: #f1f6e8;
+  border-color: #d2dfc6;
+  box-shadow: 0 15px 54px #203b2540;
+  scrollbar-width: thin;
+}
+.pocketSheet[data-menu="play"] {
+  --sheetAccent: #dcebbf;
+}
+.pocketSheet[data-menu="care"] {
+  --sheetAccent: #d9f0f6;
+}
+.pocketSheet[data-menu="quests"] {
+  --sheetAccent: #fff0c1;
+}
+.pocketSheet[data-menu="journal"] {
+  --sheetAccent: #f4e4dc;
+}
+.sheetBody {
+  padding: 0 18px 18px;
+}
+.sheetHeader {
+  justify-content: flex-start;
+  margin: 0 -18px 14px;
+  padding: 12px 16px;
+  background: var(--sheetAccent);
+  border-bottom: 1px solid #7084592b;
+}
+.sheetHeader h2 {
+  letter-spacing: -0.035em;
+}
+.sheetHeader .closeSheet,
+.sheetBack {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid #6c805832;
+  background: #fffff3cc;
+  color: #3b553c;
+  padding: 0;
+  font-size: 25px;
+}
+.sheetHeader .closeSheet {
+  margin-left: auto;
+}
+.menuSymbol {
+  display: inline-grid;
+  place-items: center;
+  flex: none;
+  height: 38px;
+  width: 38px;
+  border-radius: 50%;
+  background: #e4efd0;
+  color: #486c44;
+}
+.menuSymbol .pocketIcon {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+}
+.menuSymbol.quests .pocketIcon {
+  width: 75%;
+  height: 75%;
+}
+.menuSymbol.quests {
+  background: #ffe8a2;
+}
+.menuSymbol.journal {
+  background: #f1d6c6;
+}
+.menuSymbol.settings {
+  background: #d7e6ed;
+}
+.sheetBody .panel,
+.sheetBody .pairsGame,
+.inventory,
+.questProgress,
+.sheetBody .playLab,
+.sheetBody .demoTools {
+  border-radius: 17px;
+  background: var(--sheetPaper);
+  border: 1px solid #d7e2ce;
+  box-shadow: 0 2px 6px #5268420c;
+  padding: 14px;
+}
+.sheetBody h2:not(#sheetTitle),
+.sheetBody .sectionHeading h2 {
+  font: 750 20px/1.2 var(--serif);
+  letter-spacing: -0.025em;
+}
+.sheetBody h3,
+.sheetBody .careGrid h3 {
+  font: 720 17px/1.25 var(--serif);
+}
+.sheetBody .formGrid select,
+.sheetBody .row select,
+.sheetBody .between select {
+  max-width: 100%;
+  min-width: 0;
+  padding: 8px;
+  border-radius: 10px;
+  background: #fbfdf5;
+  border: 1px solid #cbd8c3;
+}
+.sheetBody input {
+  accent-color: #659257;
+}
+.inventory {
+  margin-bottom: 12px;
+}
+.inventory p {
+  margin: 4px 0 0;
+  font-size: 14px;
+}
+.packMenu {
+  gap: 9px;
+}
+.packMenu button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  text-align: left;
+  border-radius: 15px;
+  border-color: #d3dfca;
+  background: var(--sheetPaper);
+}
+.packMenu .menuSymbol {
+  width: 34px;
+  height: 34px;
+}
+.sheetBody .demoTools {
+  margin: 14px 0 0;
+}
+.questList button,
+.sheetBody .options button {
+  min-height: 44px;
+  background: var(--sheetPaper);
+  border: 1px solid #d4e0c9;
+  border-radius: 14px;
+}
+.questList button small {
+  border-radius: 9px;
+  background: #ffedb5;
+  padding: 4px 7px;
+}
+.sheetBody .options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
+}
+.sheetBody .options button {
+  text-align: left;
+  font-size: 14px;
+  padding: 9px;
+}
+.sheetBody .options button[aria-pressed="true"] {
+  background: #e1efcf;
+  border-color: #80a96e;
+}
+.shopHabitat {
+  position: relative;
+  height: clamp(140px, 23svh, 205px);
+  border-radius: 18px;
+  overflow: hidden;
+  background: linear-gradient(#f0f7de 66%, #b0ce9c 66%);
+}
+.shopHabitat.cottage {
+  background: linear-gradient(#f7e2d5 66%, #abbe8e 66%);
+}
+.shopHabitat.window {
+  background: linear-gradient(#fff0ca 66%, #b5cd93 66%);
+}
+.sheetBody .sectionHeading {
+  margin: 15px 0 9px;
+}
+.sheetBody .playLab summary {
+  padding: 0;
+}
+@media (min-width: 780px) {
+  .pocketSheet:is(
+    [data-menu="care"],
+    [data-menu="journal"],
+    [data-menu="impact"]
+  ) {
+    width: min(680px, calc(100vw - 48px));
+  }
+  .pocketSheet .careGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+@media (max-width: 540px) {
+  .pocketSheet {
+    inset: auto 0 0;
+    margin: 0 auto;
+    width: 100%;
+    max-width: 100%;
+    max-height: 90dvh;
+    border-radius: 24px 24px 0 0;
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+}
+
+.companionCrown {
+  transform-origin: 160px 164px;
+  animation: leafSway 6s ease-in-out infinite alternate;
+}
+.companionEye {
+  animation: plantBlink 6.7s linear infinite;
+}
+.careGlyph {
+  animation: careRise 1.45s ease-out both;
+}
+@keyframes leafSway {
+  from {
+    transform: rotate(-1.6deg);
+  }
+  to {
+    transform: rotate(1.6deg);
+  }
+}
+@keyframes plantBlink {
+  0%,
+  62%,
+  65%,
+  100% {
+    transform: scaleY(1);
+  }
+  63.5% {
+    transform: scaleY(0.12);
+  }
+}
+@keyframes careRise {
+  0% {
+    opacity: 0;
+    translate: 0 7px;
+  }
+  18%,
+  65% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 3px -20px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .companionCrown,
+  .companionEye,
+  .careGlyph {
+    animation: none;
+  }
+}
+@media (max-width: 779px) and (min-height: 521px) {
+  .plantLayout {
+    gap: 6px;
+  }
+  .scoreRow .levelCard {
+    padding: 8px 12px;
+  }
+  .actionTray {
+    padding: 17px 7px 8px;
+    gap: 6px 4px;
+  }
+  .toyAction svg {
+    width: clamp(42px, 6.2svh, 56px);
+  }
+  .careToast:not(:empty) {
+    align-self: start;
+  }
+}
