@@ -1,6 +1,7 @@
 import { useId } from "react";
 import { catalog, type Species } from "../domain/catalog";
 import { phases, type Phase } from "../app/daylight";
+import LivingPlant from "./LivingPlant";
 
 // Pots and plants are pictures made by tools/studio. They share one drawing
 // space: the soil line is y 230 and the pot stands on the table at y 312.
@@ -12,7 +13,7 @@ const heights: Record<string, number> = {
   araucaria: 210,
   palm: 204,
   cactus: 98,
-  aloe: 120,
+  aloe: 132,
   flytrap: 156,
   pitcher: 104,
   tree: 200,
@@ -20,10 +21,20 @@ const heights: Record<string, number> = {
   dragon: 190,
   rosette: 176,
   basil: 134,
-  chives: 150,
+  chives: 152,
   sunflower: 200,
 };
-function plantTop(species: Species, stage: number) {
+// How far a plant gives way to the wind.
+const stiff: Record<string, number> = {
+  cactus: 0.06,
+  aloe: 0.22,
+  pitcher: 0.45,
+  dragon: 0.6,
+  rosette: 0.6,
+  flytrap: 0.7,
+  chives: 1.3,
+};
+export function plantTop(species: Species, stage: number) {
   if (stage === 0) return 150;
   const height = heights[catalog[species].form ?? species] ?? 200;
   return Math.min(118, SOIL - height * grow[stage] - 14);
@@ -74,6 +85,10 @@ type Props = {
   gesture?: string;
   mood?: string;
   phase?: Phase;
+  /** Moves in the wind. Off for previews. */
+  alive?: boolean;
+  /** Soil moisture in percent darkens the earth. */
+  moisture?: number;
 };
 export default function PocketPlant({
   name,
@@ -85,6 +100,8 @@ export default function PocketPlant({
   gesture,
   mood,
   phase = "forenoon",
+  alive = false,
+  moisture = 40,
 }: Props) {
   const id = useId();
   const top = plantTop(species, growth);
@@ -92,7 +109,8 @@ export default function PocketPlant({
   const plant = `/studio/${species}-${growth}.webp`;
   const candle = phase === "night" || phase === "dusk";
   const plantBox = { x: 40, y: -20, width: 240, height: 280 };
-  return (
+  const wet = Math.max(0, Math.min(1, (moisture - 25) / 60));
+  const drawing = (
     <svg
       className={
         "pocketPlant" +
@@ -110,6 +128,9 @@ export default function PocketPlant({
         <filter id={id + "soft"} x="-30%" y="-90%" width="160%" height="280%">
           <feGaussianBlur stdDeviation="3" />
         </filter>
+        <filter id={id + "damp"} x="-10%" y="-40%" width="120%" height="180%">
+          <feGaussianBlur stdDeviation="1.4" />
+        </filter>
         {/* Candlelight reaches the right-hand side after dark. */}
         <filter id={id + "warm"} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
           <feColorMatrix values="2.5 0 0 0 .14  0 1.8 0 0 .06  0 0 1.05 0 0  0 0 0 1 0" />
@@ -121,12 +142,8 @@ export default function PocketPlant({
         <mask id={id + "lee"} maskUnits="userSpaceOnUse" x="40" y="-20" width="240" height="350">
           <rect x="40" y="-20" width="240" height="350" fill={`url(#${id}side)`} />
         </mask>
-        <radialGradient id={id + "wood"} cx=".4" cy=".3" r=".8">
-          <stop stopColor="#c79a6b" />
-          <stop offset="1" stopColor="#8a6040" />
-        </radialGradient>
       </defs>
-      <g filter={`url(#${id}cast)`} opacity={phases[phase].shade}>
+      <g className="castShadow" filter={`url(#${id}cast)`} opacity={phases[phase].shade}>
         <path d={potShadow(cast.x, cast.y)} />
         <image
           href={plant}
@@ -144,15 +161,22 @@ export default function PocketPlant({
         filter={`url(#${id}soft)`}
       />
       {saucer && (
-        <g>
-          <path d="M102 311v5q3 11 58 11t58-11v-5Z" fill="#7b5537" />
-          <ellipse cx="160" cy="311" rx="58" ry="11" fill={`url(#${id}wood)`} />
-          <ellipse cx="162" cy="313" rx="43" ry="7" fill="#2b1a0e" opacity=".5" />
-        </g>
+        <image href="/studio/pot-saucer.webp" x="40" y="290" width="240" height="50" />
       )}
       <image href={`/studio/pot-${pot}.webp`} x="40" y="200" width="240" height="130" />
+      {/* Watered earth is darker than dry earth. */}
+      <ellipse
+        cx="160"
+        cy="229.5"
+        rx="52"
+        ry="9.5"
+        fill={wet > 0 ? "#1d0f06" : "#c9a67c"}
+        opacity={wet > 0 ? wet * 0.5 : 0.14}
+        filter={`url(#${id}damp)`}
+        className="soilTone"
+      />
       {candle && (
-        <g mask={`url(#${id}lee)`}>
+        <g className="candleGlow" mask={`url(#${id}lee)`}>
           <image
             href={`/studio/pot-${pot}.webp`}
             x="40"
@@ -176,42 +200,54 @@ export default function PocketPlant({
         <g className="plantSway">
           <image href={plant} {...plantBox} />
           {candle && (
-            <g mask={`url(#${id}lee)`}>
+            <g className="candleGlow" mask={`url(#${id}lee)`}>
               <image href={plant} {...plantBox} filter={`url(#${id}warm)`} />
             </g>
           )}
         </g>
       </g>
-      {gesture && reaction > 0 && (
-        <g
-          key={gesture + reaction}
-          className="careGlyph"
-          transform="translate(221 162)"
-        >
-          {gesture === "affection" ? (
-            <path
-              d="M0 2C-17-10-8-21 0-12C8-24 20-14 12-4L0 6Z"
-              fill="#f69a97"
-              stroke="#af6f68"
-              strokeWidth="1.7"
-            />
-          ) : gesture === "water" ? (
-            <path
-              d="M2-18Q-11-3-8 3Q-3 13 5 6Q10 2 2-18Z"
-              fill="#81cde2"
-              stroke="#527f9c"
-              strokeWidth="1.7"
-            />
-          ) : (
-            <path
-              d="M0-16L4-4L14 0L4 3L0 14L-4 4L-15 0L-4-4Z"
-              fill="#ffdf7c"
-              stroke="#b48d40"
-              strokeWidth="1.7"
-            />
-          )}
-        </g>
+    </svg>
+  );
+  return (
+    <div className="plantStage">
+      {drawing}
+      {/* The night glaze shines after dark, above the dimmed drawing. */}
+      {candle && pot === "starlight" && (
+        <svg className="potGlow" viewBox={`46 ${top} 228 ${333 - top}`} aria-hidden="true">
+          <image href="/studio/pot-starlight-glow.webp" x="40" y="200" width="240" height="130" />
+        </svg>
       )}
+      {alive && (
+        <LivingPlant
+          src={plant}
+          top={top}
+          reaction={reaction}
+          droop={mood === "thirsty" || mood === "unwell"}
+          candle={candle}
+          soft={stiff[catalog[species].form ?? species] ?? 1}
+        />
+      )}
+      {gesture === "affection" && reaction > 0 && (
+        <CareEffect key={reaction} top={top} />
+      )}
+    </div>
+  );
+}
+
+// Fixed scatter, so a repaint never makes the hearts jump.
+const spread = (i: number, k: number) => ((i * k) % 1) - 0.5;
+/** Hearts rise when the plant has been stroked. */
+function CareEffect({ top }: { top: number }) {
+  return (
+    <svg className="careEffect" viewBox={`46 ${top} 228 ${333 - top}`} aria-hidden="true">
+      {Array.from({ length: 9 }, (_, i) => (
+        <path
+          key={i}
+          style={{ animationDelay: (i * 0.13).toFixed(2) + "s" }}
+          transform={`translate(${160 + spread(i, 0.618) * 110} ${190 - spread(i, 0.414) * 40}) scale(${(0.55 + (i % 3) * 0.2).toFixed(2)})`}
+          d="M0 6C-17-6-10-19 0-11C10-19 17-6 0 6Z"
+        />
+      ))}
     </svg>
   );
 }

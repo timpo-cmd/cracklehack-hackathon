@@ -74,6 +74,7 @@ export default function Nursery({
             saucer={false}
             reaction={0}
             phase={phase}
+            alive
           />
         </div>
       </div>

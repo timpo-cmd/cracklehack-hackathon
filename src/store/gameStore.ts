@@ -66,12 +66,13 @@ function latest() {
   }
 }
 // Serialize read-modify-write operations for tabs sharing the same greenhouse.
-function transaction(work: () => void) {
+// A closing page cannot wait for the lock, so `urgent` work runs at once.
+function transaction(work: () => void, urgent = false) {
   const { mode, save } = state;
   const run = () => {
     if (state.mode === mode && state.save?.plant.id === save?.plant.id) work();
   };
-  if (navigator.locks)
+  if (navigator.locks && !urgent)
     void navigator.locks
       .request(key(mode), run)
       .catch(() => set({ error: "write" }));
@@ -96,8 +97,7 @@ export function start(species: Species, name: string, replaceId?: string) {
       return;
     }
     if (state.error === "load") return;
-    commit(
-      createPlant(
+    const next = createPlant(
         species,
         name.slice(0, 32),
         Date.now(),
@@ -108,16 +108,22 @@ export function start(species: Species, name: string, replaceId?: string) {
           Array.from(crypto.getRandomValues(new Uint8Array(16)), (byte) =>
             byte.toString(16).padStart(2, "0"),
           ).join(""),
-      ),
     );
+    // Clovers, visitors and decorations belong to the player, not to one plant.
+    if (previous)
+      next.progression.adventure = {
+        ...previous.progression.adventure,
+        globeUntil: null,
+      };
+    commit(next);
   });
 }
-export function dispatch(a: Action) {
+export function dispatch(a: Action, urgent = false) {
   transaction(() => {
     const s = latest();
     if (!s) return;
     commit(act(s, a, s.mode === "demo" ? s.plant.lastUpdatedAt : Date.now()));
-  });
+  }, urgent);
 }
 export function prefs(v: Settings) {
   if (state.save) dispatch({ type: "settings", value: v });

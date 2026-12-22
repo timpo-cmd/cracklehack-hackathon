@@ -139,7 +139,16 @@ export const eligible = (s: Species) =>
       catalog[s].pests?.includes(k) ??
       (issues[k].species as readonly string[]).includes(s),
   );
-export const pots = ["clay", "sage", "cream", "terracotta-glazed"] as const;
+export const pots = [
+  "clay",
+  "sage",
+  "cream",
+  "terracotta-glazed",
+  "porcelain",
+  "copper",
+  "kintsugi",
+  "starlight",
+] as const;
 export const personalities = ["curious", "gentle", "playful", "shy"] as const;
 export const stage = (g: number) =>
   g >= 100 ? 4 : g >= 70 ? 3 : g >= 25 ? 2 : g >= 5 ? 1 : 0;
@@ -160,6 +169,10 @@ export const unlockLevels = {
   glasshouse: 1,
   cottage: 4,
   window: 5,
+  porcelain: 5,
+  copper: 6,
+  kintsugi: 7,
+  starlight: 8,
 } as const;
 export type Cosmetic = keyof typeof unlockLevels;
 export const cosmetics = Object.keys(unlockLevels) as Cosmetic[];

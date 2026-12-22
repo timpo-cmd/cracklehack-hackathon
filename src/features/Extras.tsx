@@ -356,6 +356,17 @@ export function Timelapse() {
 // ---------- Shareable rescue card ----------
 const esc = (t: string) =>
   t.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
+async function dataUrl(path: string) {
+  const res = await fetch(path);
+  if (!res.ok) throw new Error(path);
+  const blob = await res.blob();
+  return new Promise<string>((ok, bad) => {
+    const reader = new FileReader();
+    reader.onload = () => ok(reader.result as string);
+    reader.onerror = () => bad(reader.error);
+    reader.readAsDataURL(blob);
+  });
+}
 export function ShareCard() {
   const { save, mode } = useGame(),
     { p } = useText();
@@ -367,9 +378,15 @@ export function ShareCard() {
     setState("busy");
     try {
       const plantSvg = document.querySelector(".meadow svg.pocketPlant");
-      const inner = plantSvg
-        ? plantSvg.outerHTML.replace("<svg", '<svg x="190" y="250" width="700" height="760"')
+      const copy = plantSvg?.cloneNode(true) as Element | undefined;
+      // Shadow and candlelight belong to the room, not to the card.
+      copy?.querySelectorAll(".castShadow, .candleGlow").forEach((el) => el.remove());
+      let inner = copy
+        ? copy.outerHTML.replace("<svg", '<svg x="190" y="250" width="700" height="760"')
         : "";
+      // A picture made from SVG may not load files, so they travel inside it.
+      for (const path of new Set(inner.match(/\/studio\/[\w-]+\.webp/g)))
+        inner = inner.replaceAll(path, await dataUrl(path));
       const n = save.impact.length;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
 <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff9dc"/><stop offset=".6" stop-color="#e3efdb"/><stop offset="1" stop-color="#a4c48b"/></linearGradient></defs>

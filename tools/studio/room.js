@@ -130,14 +130,17 @@ export async function room(kind, only, samples = 1) {
   const fillPass = () => { b.shell.forEach((o) => (o.castShadow = false)); const p = accumulate(scene, v.cam, v.w, v.h, n(220), (i, m) => { const d = dome(i, m); return [{ dir: V(d.x * 0.95 - 0.08, d.y * 0.8 + 0.1, Math.abs(d.z) * 0.9 + 0.25).normalize(), color: [1.5, 1.5, 1.5] }]; }, { r: 620, at, size: 2048, bias: 1.4 }); b.shell.forEach((o) => (o.castShadow = true)); return p; };
   // Sky light enters only through the window, so it fades into the room.
   const skyPass = () => accumulate(scene, v.cam, v.w, v.h, n(260), (i) => { const d = dome(i, 1, 40); return [{ dir: V(-0.55 - d.y * 0.6, 0.05 + (d.x + 1) * 0.36, d.z * 0.8).normalize(), color: [4.2, 4.2, 4.2] }]; }, { r: 620, at, size: 2048, bias: 1.4 });
+  // An unlit candle has a wick and no flame.
+  b.flame.visible = false;
   const fill = fillPass(), sky = skyPass();
   let glow = null;
   const names = only ?? Object.keys(hours);
   if (names.some((k) => hours[k].glow)) {
+    b.flame.visible = true;
     b.flame.material.color.setRGB(9, 5.2, 1.9);
     const l = new T.PointLight(new T.Color(1, 0.56, 0.24), 5200, 0, 1.75); l.castShadow = true; l.shadow.mapSize.set(2048, 2048); l.shadow.radius = 5; l.shadow.normalBias = 0.3; l.shadow.camera.near = 6; scene.add(l);
     glow = accumulate(scene, v.cam, v.w, v.h, n(90), (i) => { l.position.copy(b.candle).add(dome(i, 1).multiply(V(3, 5, 3))); return [{ dir: V(0, 1, 0), color: [0, 0, 0] }]; }, { r: 620, at, size: 64 });
-    scene.remove(l); b.flame.material.color.setRGB(0, 0, 0);
+    scene.remove(l); b.flame.visible = false;
   }
   for (const name of names) {
     const o = hours[name], aim = phases[name], el = (aim.el * Math.PI) / 180, az = (aim.az * Math.PI) / 180, dir = V(-Math.cos(el) * Math.cos(az), Math.sin(el), Math.cos(el) * Math.sin(az));

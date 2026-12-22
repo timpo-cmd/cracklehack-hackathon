@@ -6,10 +6,16 @@ Ein lokales Pflanzen-Begleiterspiel für CrackleHacks 2026. Beim Start wählst d
 
 ## Spielfunktionen
 
-- **20 bedrohte Arten** mit naturgetreuen Illustrationen und einer Landschaft aus ihrer Heimat im Hintergrund. Die Pflanze wiegt sich im Wind und lässt bei Durst die Blätter hängen.
-- **Tagesaufgaben:** Kontrolle, Pflanzenfakt und eine artgerechte Spezialpflege (zum Beispiel Fliegenfalle füttern oder Kannenpflanze besprühen).
+- **20 bedrohte Arten** mit naturgetreuen Illustrationen und einer Landschaft aus ihrer Heimat im Hintergrund. Jede Art hat einen eigenen Keimling und verändert beim Wachsen ihre Gestalt. Stamm, Zweige und Blätter bewegen sich im Wind, bei Durst hängen sie. Giessen verdunkelt die Erde.
+- **Echte Werkzeuge:** Giesskanne, Düngerschaufel, Pinsel und Sprühflasche führst du selbst. Wer im grünen Bereich stoppt, bekommt Extra-XP.
+- **Acht Töpfe:** vom Tontopf mit Schnur bis zum Sternenlicht-Topf, der nachts leuchtet. Jedes Level von 2 bis 8 schaltet etwas Neues frei.
+- **Tutorial:** Ein kurzer Rundgang zum Mitmachen beim ersten Start. Unter Einstellungen jederzeit wiederholbar.
+- **Tagesaufgaben:** jeden Tag drei neue, eine davon tauschbar. Alle drei öffnen eine Extra-Belohnung, zehn pro Woche das Wochenziel.
+- **Tagesgeschenk:** Kalender mit sieben Geschenken. Ein verpasster Tag setzt nichts zurück.
+- **Gartenbesucher:** Tagsüber und ab 17 Uhr kommt je ein Tier vorbei. Elf Arten in drei Seltenheiten füllen das Album.
+- **Glücksklee und Kleeladen:** Klee aus Aufgaben, Geschenken, Besuchen und Leveln kauft Wachstumselixier, Wasserkugel und Tischdeko. Er bleibt auch bei einem neuen Samen erhalten.
 - **Bedrohungs-Ereignisse:** Waldbrand, Wilderei, Dürre und weitere passend zur echten Bedrohung der Art. Die richtige Reaktion bringt XP.
-- **Spielen:** Gartenpaare, Schädlingsabwehr, Bestäuber und ein Artenquiz, jeweils mit Tagesbonus.
+- **Spielen:** Gartenpaare, Schädlingsabwehr, Bestäuber, Regen fangen und ein Artenquiz, jeweils mit Tagesbonus.
 - **Herbarium, Weltkarte und Abzeichen:** Ausgewachsene Arten werden gesammelt, die Karte zeigt die Herkunft aller 20 Arten.
 - **Real Roots:** Pflanzzusagen, Rettungskarte zum Teilen, Gemeinschaftsziel (vorerst nur lokal) und eine klar gekennzeichnete Partner-Vorschau.
 - **App:** Installierbar und offline nutzbar (im Produktionsbuild), Giess-Erinnerung, solange die App läuft, und Umzugscode für ein anderes Gerät. Konto und Cloud-Sync benötigen einen Server und sind als „kommt später“ markiert.
@@ -74,4 +80,4 @@ Real Roots zählt virtuelle Meilensteine. Finanzierte Projekte und bestätigte M
 
 ## Studio pictures
 
-The room, pots and plants in `public/studio` are rendered from the 3D models in `tools/studio`. The room follows the local time of day (`src/app/daylight.ts`). To render them again, start `npx vite --config tools/studio/vite.config.ts` and run, for example, `node tools/studio/render.mjs room wide`, `room tall`, `pots` or `plants all`.
+The room, pots and plants in `public/studio` are rendered from the 3D models in `tools/studio` (`foliage.js`: leaves and bark, `sprites.js`: species, growth stages and seedlings, `pots.js`: pots and saucer). `src/features/LivingPlant.tsx` moves the finished picture in the wind; without WebGL or with reduced motion it stays still. After new pictures, raise `CACHE` in `public/sw.js`. The room follows the local time of day (`src/app/daylight.ts`). To render them again, start `npx vite --config tools/studio/vite.config.ts` and run, for example, `node tools/studio/render.mjs room wide`, `room tall`, `pots` or `plants all`.

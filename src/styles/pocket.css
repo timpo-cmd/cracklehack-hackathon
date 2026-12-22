@@ -1170,56 +1170,6 @@
   }
 }
 
-.companionCrown {
-  transform-origin: 160px 164px;
-  animation: leafSway 6s ease-in-out infinite alternate;
-}
-.companionEye {
-  animation: plantBlink 6.7s linear infinite;
-}
-.careGlyph {
-  animation: careRise 1.45s ease-out both;
-}
-@keyframes leafSway {
-  from {
-    transform: rotate(-1.6deg);
-  }
-  to {
-    transform: rotate(1.6deg);
-  }
-}
-@keyframes plantBlink {
-  0%,
-  62%,
-  65%,
-  100% {
-    transform: scaleY(1);
-  }
-  63.5% {
-    transform: scaleY(0.12);
-  }
-}
-@keyframes careRise {
-  0% {
-    opacity: 0;
-    translate: 0 7px;
-  }
-  18%,
-  65% {
-    opacity: 1;
-  }
-  100% {
-    opacity: 0;
-    translate: 3px -20px;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .companionCrown,
-  .companionEye,
-  .careGlyph {
-    animation: none;
-  }
-}
 @media (max-width: 779px) and (min-height: 521px) {
   .plantLayout {
     gap: 6px;
@@ -2133,4 +2083,852 @@
 .rescueKicker {
   background: #fdfdfb;
   box-shadow: var(--shadow);
+}
+
+/* ===== Living plant ===== */
+.plantStage {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.livingPlant {
+  position: absolute;
+  opacity: 0;
+}
+.plantScreen .livingPlant {
+  filter: var(--tint, none);
+}
+.plantStage.alive .livingPlant {
+  opacity: 1;
+}
+.plantStage.alive .plantSway {
+  visibility: hidden;
+  animation: none;
+}
+.plantScreen .plantStage.alive .pocketPlant.droop ~ .livingPlant {
+  filter: var(--tint, brightness(1)) saturate(0.6) brightness(0.96);
+}
+.soilTone {
+  transition: opacity 1.6s ease, fill 1.6s ease;
+}
+.careEffect {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+.careEffect path {
+  fill: #ef7f86;
+  stroke: #fff3ee;
+  stroke-width: 1.4;
+  opacity: 0;
+  animation: careHeart 1.7s ease-out both;
+}
+@keyframes careHeart {
+  0% {
+    opacity: 0;
+    translate: 0 14px;
+  }
+  25% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    translate: 5px -70px;
+  }
+}
+.motes i {
+  position: absolute;
+  width: 4px;
+  height: 4px;
+  border-radius: 50%;
+  background: #fff6d8;
+  filter: blur(0.8px);
+  opacity: 0;
+  animation: moteDrift 14s ease-in-out infinite;
+}
+.motes i:nth-child(3n) {
+  width: 2px;
+  height: 2px;
+}
+.motes:is(.dusk, .night) i {
+  background: #ffe07a;
+  box-shadow: 0 0 9px 3px #ffcf4a88;
+}
+.motes:is(.dusk, .night) i:nth-child(n + 9) {
+  display: none;
+}
+@keyframes moteDrift {
+  0%,
+  100% {
+    opacity: 0;
+    transform: translate(0, 0);
+  }
+  30% {
+    opacity: 0.75;
+  }
+  50% {
+    opacity: 0.25;
+    transform: translate(46px, -38px);
+  }
+  70% {
+    opacity: 0.7;
+  }
+}
+.still :is(.motes, .careEffect) {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .motes,
+  .careEffect {
+    display: none;
+  }
+}
+
+/* The XP label sits beside its bar instead of on top of it. */
+.xpTrack strong {
+  left: auto;
+  right: 8px;
+  font: 800 10px/1 "Helvetica Neue", Arial, sans-serif;
+  letter-spacing: 0.08em;
+  color: #ffffffd9;
+  -webkit-text-stroke: 0;
+}
+
+/* The answer to a care action stays readable next to a threat notice. */
+@media (max-width: 779px) and (min-height: 521px) {
+  .careToast:not(:empty) {
+    align-self: end;
+    z-index: 4;
+  }
+}
+.timelapseStage {
+  overflow: hidden;
+}
+
+/* The shelf shows every pot as it is. */
+.sheetBody .shopShelf button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: center;
+  column-gap: 2px;
+  font-size: 13px;
+  line-height: 1.25;
+}
+.shelfArt {
+  grid-column: 1 / -1;
+  width: 100%;
+  height: 74px;
+  margin-bottom: 6px;
+  object-fit: contain;
+  border-radius: 9px;
+}
+.shelfRoom {
+  background: #cfc8b8 url("/studio/wide-forenoon.webp") 20% 40% / 190% auto;
+}
+.shelfRoom.cottage {
+  background-color: #ffdcc4;
+  background-blend-mode: multiply;
+}
+.shelfRoom.window {
+  background-color: #f7f0bd;
+  background-blend-mode: multiply;
+}
+.shopShelf .locked .shelfArt {
+  filter: grayscale(0.55) opacity(0.6);
+}
+.potGlow {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  mix-blend-mode: screen;
+  filter: brightness(1.25);
+  animation: potGlow 4.5s ease-in-out infinite alternate;
+}
+@keyframes potGlow {
+  from {
+    opacity: 0.65;
+  }
+}
+.still .potGlow {
+  animation: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .potGlow {
+    animation: none;
+  }
+}
+
+/* ===== Tools in the hand ===== */
+.plantHabitat.caring .vitals {
+  display: none;
+}
+.careStage {
+  grid-area: meadow;
+  position: relative;
+  z-index: 3;
+  outline: none;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+  cursor: grab;
+}
+.careStage:active {
+  cursor: grabbing;
+}
+.careStage canvas {
+  position: absolute;
+  inset: -60px;
+  width: calc(100% + 120px);
+  height: calc(100% + 120px);
+  pointer-events: none;
+}
+.careHand {
+  position: absolute;
+  top: 0;
+  left: 0;
+  pointer-events: none;
+  will-change: transform;
+  filter: var(--tint, brightness(1)) drop-shadow(6px 12px 8px #2b221840);
+}
+.careHand img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+.careHand img[hidden] {
+  display: none;
+}
+.feedBag {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: var(--tint, none);
+}
+.plantHabitat.caring .threatPill {
+  visibility: hidden;
+}
+.plantHabitat.caring .meadow:disabled {
+  opacity: 1;
+}
+.careGauge {
+  --level: #6ba3d6;
+  grid-area: vitals;
+  z-index: 4;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto auto;
+  align-items: center;
+  gap: 10px;
+  width: min(100%, 500px);
+  margin-inline: auto;
+  padding: 8px 10px 8px 14px;
+  border: 1px solid #ffffff8c;
+  border-radius: 18px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: #26231d;
+}
+.careGauge.good {
+  --level: #5f9f4c;
+}
+.careGauge.high {
+  --level: #d99b3c;
+}
+.careGauge.over {
+  --level: #c9503f;
+}
+.careGauge > div {
+  display: grid;
+  gap: 4px;
+}
+.careGauge > div > span:first-child {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+}
+.careGauge small {
+  min-height: 2.4em;
+  font-size: 12px;
+  line-height: 1.2;
+  color: #45463d;
+}
+.careGauge:is(.good, .over) small {
+  font-weight: 700;
+}
+.gaugeTrack {
+  position: relative;
+  display: block;
+  height: 12px;
+  overflow: hidden;
+  border-radius: 8px;
+  background: #d8d5ca;
+  box-shadow: inset 0 1px 3px #2b22183d;
+}
+.gaugeTrack i {
+  position: absolute;
+  inset: 0 auto 0 0;
+  border-radius: inherit;
+  background: var(--level);
+  transition: background 0.3s;
+}
+.gaugeTrack em {
+  position: absolute;
+  z-index: 1;
+  inset: 0 auto 0 0;
+  border-inline: 2px solid #3f7a35;
+  background: #7fc06a66;
+}
+.plantScreen .holdButton,
+.plantScreen .doneButton {
+  min-height: 48px;
+  border: 0;
+  border-radius: 14px;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+.plantScreen .holdButton {
+  max-width: 124px;
+  padding: 6px 14px;
+  background: #3f7a4b;
+  color: #fff;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 1.15;
+}
+.plantScreen .holdButton:hover:not(:disabled) {
+  background: #356a40;
+}
+.plantScreen .doneButton {
+  width: 48px;
+  padding: 0;
+  display: grid;
+  place-items: center;
+  background: #fffdf6;
+}
+.plantScreen .toyAction[aria-pressed="true"] {
+  border-radius: 16px;
+  background: #ffffffb8;
+  box-shadow: inset 0 0 0 2px #3f7a4b;
+}
+
+/* ===== Daily game: table, gifts, visitors, clovers ===== */
+.srOnly {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+.tableScene {
+  grid-area: meadow;
+  z-index: 2;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+  pointer-events: none;
+  filter: var(--tint, none);
+}
+.tableScene [role="button"] {
+  pointer-events: auto;
+  cursor: pointer;
+  outline: none;
+  touch-action: manipulation;
+}
+.tableScene [role="button"]:focus-visible > :last-child {
+  stroke: #fffdf0;
+  stroke-width: 2;
+}
+.giftHop {
+  transform-box: fill-box;
+  transform-origin: 50% 85%;
+  animation: giftHop 3.4s ease-in-out infinite;
+}
+@keyframes giftHop {
+  0%, 72%, 100% { transform: none; }
+  78% { transform: translateY(-5px) rotate(-3deg); }
+  84% { transform: rotate(2deg); }
+  90% { transform: translateY(-2px) rotate(-1deg); }
+}
+.visitor {
+  animation: arrive 0.8s ease-out both;
+}
+@keyframes arrive {
+  from { opacity: 0; transform: translate(26px, -14px); }
+}
+.visitorMoves {
+  transform-box: fill-box;
+  transform-origin: 50% 80%;
+  animation: idle 4s ease-in-out infinite;
+}
+.visitor.air .visitorMoves {
+  animation: hover 3.2s ease-in-out infinite;
+}
+@keyframes idle {
+  0%, 60%, 100% { transform: none; }
+  70% { transform: rotate(-2deg) translateX(-1.5px); }
+  80% { transform: rotate(1deg); }
+}
+@keyframes hover {
+  25% { transform: translate(-4px, -5px) rotate(-3deg); }
+  50% { transform: translate(-7px, 2px); }
+  75% { transform: translate(-2px, 4px) rotate(3deg); }
+}
+.glow {
+  mix-blend-mode: screen;
+  animation: glow 2.6s ease-in-out infinite;
+}
+@keyframes glow {
+  50% { opacity: 0.55; }
+}
+.still :is(.giftHop, .visitor, .visitorMoves, .glow, .guideRing) {
+  animation: none !important;
+}
+.clovers {
+  display: inline-flex !important;
+  align-items: center;
+  gap: 4px;
+  border: 0 !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+}
+.clovers svg {
+  width: 20px;
+  height: 20px;
+}
+.questToast {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin-top: 3px;
+  font-weight: 700;
+}
+.questRow {
+  display: flex;
+  gap: 6px;
+}
+.questRow > button:first-child {
+  flex: 1;
+  min-width: 0;
+}
+.questList .questRow .swapQuest {
+  display: grid;
+  place-items: center;
+  width: 48px;
+  padding: 0;
+  font-size: 20px;
+}
+.questList .chestRow {
+  display: grid;
+  grid-template-columns: 84px minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border: 2px solid #e0b35a;
+  background: #fff6dc;
+}
+.chestRow img {
+  width: 84px;
+  margin: -6px 0;
+}
+.chestRow span {
+  display: grid;
+  gap: 2px;
+}
+.questList .chestRow:not(:disabled) {
+  background: #ffe9ad;
+  box-shadow: 0 0 0 4px #f3c96a55;
+}
+.weekCard,
+.tomorrow {
+  display: grid;
+  gap: 6px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: #f4f0e2;
+}
+.weekCard progress {
+  width: 100%;
+}
+.weekCard .between {
+  align-items: center;
+  gap: 10px;
+}
+.questList .weekCard button {
+  width: auto;
+  min-height: 44px;
+  padding: 6px 14px;
+}
+.tomorrow p {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+}
+.tomorrow svg {
+  flex: none;
+  width: 20px;
+  height: 20px;
+}
+.giftSheet {
+  display: grid;
+  gap: 12px;
+}
+.giftSheet > p {
+  margin: 0;
+}
+.giftHero {
+  display: grid;
+  justify-items: center;
+  padding: 10px;
+  border-radius: 20px;
+  background: radial-gradient(circle at 50% 45%, #fff3c9, #f3e4bb 60%, #ead9ad);
+}
+.giftHero img {
+  width: min(100%, 330px);
+}
+.giftHero p {
+  margin: 0 0 6px;
+  font-weight: 700;
+  text-align: center;
+}
+.giftHero.opened img {
+  animation: reveal 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+@keyframes reveal {
+  from { transform: scale(0.4) rotate(-12deg); opacity: 0; }
+}
+.giftDays {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 5px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.giftDays li {
+  display: grid;
+  justify-items: center;
+  align-content: space-between;
+  gap: 3px;
+  padding: 7px 2px;
+  border: 1px solid #ddd3b8;
+  border-radius: 12px;
+  background: #fffdf4;
+  font-size: 13px;
+}
+.giftDays small {
+  font-size: 11px;
+}
+.giftDays svg {
+  width: 26px;
+  height: 30px;
+}
+.giftDays img {
+  height: 30px;
+  width: 55px;
+  object-fit: cover;
+  margin-inline: -8px;
+}
+.giftDays .got {
+  opacity: 0.5;
+}
+.giftDays .now {
+  border: 2px solid #d49a2c;
+  background: #fff0c4;
+}
+.visitorCard {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  text-align: center;
+}
+.visitorCard img {
+  width: min(100%, 380px);
+  padding: 10px 0;
+  border-radius: 22px;
+  background: radial-gradient(circle at 50% 50%, #f8fbe9, #dcebc6);
+  animation: reveal 0.6s cubic-bezier(0.2, 1.4, 0.4, 1);
+}
+.visitorCard.uncommon img { background: radial-gradient(circle, #f2f8fd, #c5dbec); }
+.visitorCard.rare img { background: radial-gradient(circle, #fffbe8, #efd28a); }
+.visitorCard h3,
+.visitorCard p {
+  margin: 0;
+}
+.visitorCard h3 {
+  font-size: 24px;
+}
+.visitorCard [role="status"] {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.rarity {
+  padding: 3px 12px;
+  border-radius: 99px;
+  background: #dcebc6;
+  font-size: 13px;
+  font-weight: 700;
+}
+.uncommon .rarity { background: #c5dbec; }
+.rare .rarity { background: #efd28a; }
+.albumGrid,
+.cloverShelf {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  gap: 10px;
+}
+.sheetBody .albumCard,
+.cloverShelf article {
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 3px;
+  padding: 8px;
+  border: 1px solid #d9dcc6;
+  border-radius: 16px;
+  background: #fffef7;
+  text-align: center;
+}
+.albumCard.uncommon { border-color: #9dbfd8; }
+.albumCard.rare { border-color: #ddb14e; }
+.sheetBody .albumCard:disabled { opacity: 1; }
+.albumCard img,
+.cloverShelf img {
+  width: 100%;
+}
+.albumCard:not(.met) img {
+  filter: brightness(0);
+  opacity: 0.22;
+}
+.albumCard span {
+  font-size: 13px;
+  line-height: 1.35;
+}
+.cloverShelf small {
+  min-height: 2.6em;
+  line-height: 1.3;
+}
+.cloverShelf article > div {
+  display: flex;
+  gap: 6px;
+  margin-top: auto;
+}
+.sheetBody .cloverShelf button {
+  min-height: 44px;
+  padding: 6px 12px;
+  border-radius: 12px;
+}
+.sheetBody .cloverShelf .use:not(:disabled) {
+  background: #3f7a4b;
+  color: #fff;
+}
+.cloverPurse {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 10px 14px;
+  border-radius: 16px;
+  background: #e7f3da;
+}
+.cloverPurse .clovers {
+  font-size: 24px;
+}
+.cloverPurse svg {
+  width: 30px;
+  height: 30px;
+}
+.gameTabs.shopTabs {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.gameTabs:not(.shopTabs) {
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+}
+.rainField {
+  position: relative;
+  width: min(100%, 420px);
+  aspect-ratio: 1;
+  margin-inline: auto;
+  overflow: hidden;
+  border-radius: 20px;
+  background: linear-gradient(#b9d3e2, #dfeaea 62%, #b7c9a0 63%, #9db884);
+  touch-action: none;
+  cursor: ew-resize;
+}
+.rainField canvas {
+  width: 100%;
+  height: 100%;
+}
+.rainField .primary {
+  position: absolute;
+  inset: 0;
+  width: max-content;
+  height: max-content;
+  margin: auto;
+}
+
+/* ===== Tutorial ===== */
+.guide {
+  position: fixed;
+  z-index: 20;
+  inset: 0;
+  pointer-events: none;
+}
+.guideShade,
+.guideRing {
+  position: absolute;
+}
+.guideShade {
+  inset: 0;
+  background: #1a1c12a6;
+}
+.guideRing {
+  border: 3px solid #ffe08a;
+  border-radius: 20px;
+  box-shadow: 0 0 0 200vmax #1a1c1294, 0 0 22px 4px #ffe08a99;
+  animation: ringPulse 1.6s ease-in-out infinite;
+}
+@keyframes ringPulse {
+  50% { border-color: #fff; }
+}
+.guideCard {
+  position: absolute;
+  display: grid;
+  gap: 8px;
+  padding: 14px 16px;
+  border-radius: 20px;
+  background: #fffdf4;
+  color: #26301f;
+  box-shadow: 0 14px 40px #0006;
+  pointer-events: auto;
+}
+.guideCard h2,
+.guideCard p {
+  margin: 0;
+}
+.guideCard h2 {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.guideCard p {
+  font-size: 15px;
+  line-height: 1.4;
+}
+.guideCard > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+}
+.guideCard button {
+  min-height: 44px;
+  padding: 8px 4px;
+  border: 0;
+  background: none;
+  color: #5a614e;
+  font: 600 14px "Helvetica Neue", Arial, sans-serif;
+  cursor: pointer;
+}
+.guideCard .primary {
+  margin-left: auto;
+  padding: 8px 18px;
+  border-radius: 13px;
+  background: #3f7a4b;
+  color: #fff;
+}
+.guideDots {
+  display: flex;
+  gap: 5px;
+}
+.guideDots i {
+  width: 16px;
+  height: 4px;
+  border-radius: 4px;
+  background: #d9d8c6;
+}
+.guideDots .on {
+  background: #6ba052;
+}
+@media (max-width: 420px) {
+  .albumGrid,
+  .cloverShelf {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.guideCard h2 {
+  font-family: "Helvetica Neue", Arial, sans-serif;
+  font-weight: 750;
+  letter-spacing: -0.02em;
+}
+/* While a tool is in use, the plant stays in full light. */
+.guideRing.clear {
+  box-shadow: 0 0 22px 4px #ffe08a99;
+}
+.giftHero > svg {
+  width: 150px;
+  height: 178px;
+  padding: 16px 0;
+  animation: reveal 0.6s cubic-bezier(0.2, 1.5, 0.4, 1);
+}
+.questList .questRow .clovers {
+  margin-left: auto !important;
+}
+.questList .chestRow small,
+.questList .weekCard small {
+  margin: 0;
+  padding: 0;
+  background: none;
+  text-align: left;
+  font-weight: 500;
+  color: #5b5a45;
+}
+.questList .chestRow b {
+  text-align: left;
+}
+.cloverShelf article {
+  min-width: 0;
+}
+.cloverShelf article > div {
+  flex-wrap: wrap;
+  justify-content: center;
+}
+.cloverShelf article b {
+  font-size: 14px;
+  line-height: 1.2;
+}
+.weekCard .between small {
+  flex: 1;
+  min-width: 0;
+  white-space: normal;
+}
+.weekCard .between {
+  flex-wrap: nowrap;
+}
+.gameTabs:not(.shopTabs) {
+  display: flex;
+  flex-wrap: wrap;
+}
+.gameTabs:not(.shopTabs) button {
+  flex: 1 1 92px;
+}
+/* Menus always win over whatever stands on the table. */
+.careMenu {
+  position: relative;
+  z-index: 4;
+}
+.tableScene [role="button"] > :not(:last-child) {
+  pointer-events: none;
 }

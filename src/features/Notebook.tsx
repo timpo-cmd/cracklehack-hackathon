@@ -228,9 +228,27 @@ export function Decor() {
         <h2>{t("Potting cupboard")}</h2>
         <span className="count">{t("Preview")}</span>
       </div>
-      <div className="options">
-        {cosmetics.map((id) => (
-          <button aria-pressed={item === id} key={id} onClick={() => set(id)}>
+      <div className="options shopShelf">
+        {[...cosmetics]
+          .sort((a, b) => unlockLevels[a] - unlockLevels[b])
+          .map((id) => (
+          <button
+            aria-pressed={item === id}
+            key={id}
+            className={
+              s?.progression.unlockedCosmetics.includes(id) ? "" : "locked"
+            }
+            onClick={() => set(id)}
+          >
+            {["glasshouse", "window", "cottage"].includes(id) ? (
+              <span className={"shelfArt shelfRoom " + id} />
+            ) : (
+              <img
+                className="shelfArt"
+                src={`/studio/pot-${id === "wood" ? "saucer" : id}.webp`}
+                alt=""
+              />
+            )}
             <Icon
               id={
                 s?.progression.unlockedCosmetics.includes(id) ? "decor" : "lock"

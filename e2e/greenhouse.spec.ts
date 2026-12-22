@@ -9,7 +9,20 @@ async function pack(p: Page, name: string) {
   await button(p, name).click();
 }
 
-async function plant(p: Page, name: string, species = "Wollemi pine") {
+// Visitors hover, so Playwright never calls them stable. Their hit area rests.
+async function tap(p: Page, selector: string) {
+  await expect(p.locator(selector)).toBeVisible();
+  await p.waitForTimeout(900);
+  const r = await p.locator(selector).boundingBox();
+  await p.mouse.click(r!.x + r!.width / 2, r!.y + r!.height / 2);
+}
+
+async function plant(
+  p: Page,
+  name: string,
+  species = "Wollemi pine",
+  tutorial = false,
+) {
   await expect(
     p.getByRole("heading", { name: "Choose a plant to rescue" }),
   ).toBeVisible();
@@ -17,6 +30,15 @@ async function plant(p: Page, name: string, species = "Wollemi pine") {
   await p.getByLabel("Plant name (optional)", { exact: true }).fill(name);
   await button(p, "Plant my seed").click();
   await expect(p.getByRole("heading", { name, exact: true })).toBeVisible();
+  const skip = button(p, "Skip tutorial");
+  if (!tutorial && (await skip.isVisible())) {
+    await skip.click();
+    await p.waitForFunction(
+      () =>
+        JSON.parse(localStorage.getItem("rootkin:v1:normal")!).progression
+          .adventure.tutorial,
+    );
+  }
 }
 
 test("handheld layout, care actions and saved progression", async ({
@@ -52,11 +74,33 @@ test("handheld layout, care actions and saved progression", async ({
     ),
   ).toBe(true);
   await page.screenshot({ path: info.outputPath("home.png") });
+  // The can only waters while it is tipped, and what was poured is kept.
+  const env = () =>
+    page.evaluate(
+      () => JSON.parse(localStorage.getItem("rootkin:v1:normal")!).plant.environment,
+    );
+  const before = await env();
   await button(page, "Water").click();
-  await expect(page.locator(".vitals")).toContainText("67%");
+  const pour = await button(page, "Hold to pour").boundingBox();
+  await page.mouse.move(pour!.x + 20, pour!.y + 20);
+  await page.mouse.down();
+  await expect(page.getByRole("meter")).toHaveAttribute("aria-valuenow", /^(4[89]|[5-9]\d)$/, { timeout: 15000 });
+  await page.mouse.up();
+  // Closing the page right away must not lose the water.
+  await page.reload();
+  await expect(page.locator(".vitals")).toBeVisible();
+  expect((await env()).soilMoisture).toBeGreaterThan(before.soilMoisture);
   await button(page, "Nourish").click();
+  await button(page, "Hold to sprinkle").focus();
+  await page.keyboard.down("Space");
+  await page.waitForTimeout(1200);
+  await page.keyboard.up("Space");
   await expect(page.getByRole("status")).not.toBeEmpty();
+  expect((await env()).nutrients).toBeGreaterThan(before.nutrients);
   await button(page, "Pet").click();
+  await expect(button(page, "Hold to stroke")).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(button(page, "Hold to stroke")).toBeHidden();
   await page.reload();
   await expect(
     page.getByRole("heading", { name: "Momo", exact: true }),
@@ -68,13 +112,12 @@ test("handheld layout, care actions and saved progression", async ({
   await expect(button(page, "Recorded ✓")).toBeDisabled();
   await close(page);
   await page.locator(".questTab").click();
-  await page
-    .getByRole("button", { name: /Inspect the soil and leaves/ })
-    .click();
-  await page.getByRole("button", { name: /Read your plant fact/ }).click();
-  await page.getByRole("button", { name: /Give a cool, bright rest/ }).click();
+  await expect(page.locator(".questProgress")).toContainText("1 / 3");
+  await page.getByRole("button", { name: /^. ?Greet a garden visitor/ }).click();
+  await tap(page, ".visitor > circle");
+  await expect(page.locator(".visitorCard")).toContainText("New in your album!");
   await close(page);
-  await expect(page.locator(".questCount")).toHaveText("✓");
+  await expect(page.locator(".questCount")).toHaveText("2/3");
   await pack(page, "Settings");
   await page.getByLabel("Language").selectOption("de");
   await button(page, "Schliessen").click();
@@ -254,4 +297,62 @@ test("a seed can be selected at launch and replanted only after confirmation", a
   await expect(
     page.getByRole("heading", { name: "Venus flytrap", exact: true }),
   ).toBeVisible();
+});
+
+test("the tutorial leads through the first day and the clover shop", async ({
+  page,
+}) => {
+  await page.goto("/");
+  await plant(page, "Tilly", "Wollemi pine", true);
+  await button(page, "Let's go").click();
+  await button(page, "Water").click();
+  await expect(page.getByText("Pour and stop in time")).toBeVisible();
+  const hold = async (name: string, done: () => Promise<void>) => {
+    const box = await button(page, name).boundingBox();
+    await page.mouse.move(box!.x + 20, box!.y + 20);
+    await page.mouse.down();
+    await done();
+    await page.mouse.up();
+  };
+  await hold("Hold to pour", () =>
+    expect(page.locator(".careGauge.good")).toBeVisible({ timeout: 15000 }),
+  );
+  await expect(page.getByText("Well done! Now some love")).toBeVisible({ timeout: 9000 });
+  await button(page, "Pet").click();
+  await hold("Hold to stroke", () =>
+    expect(page.getByText("Great!")).toBeVisible({ timeout: 15000 }),
+  );
+  await expect(page.getByText("You have a visitor!")).toBeVisible();
+  await tap(page, ".visitor > circle");
+  await close(page);
+  await tap(page, ".giftBox > rect");
+  await button(page, "Open").click();
+  await expect(page.locator(".giftHero")).toContainText("15 clovers");
+  await close(page);
+  await button(page, "Finish (+20 clovers)").click();
+  await expect(page.locator(".guide")).toHaveCount(0);
+  await page.reload();
+  await expect(page.locator(".visitor, .giftBox, .guide")).toHaveCount(0);
+  await page.locator(".streakCard").click();
+  await button(page, "Buy: Growth tonic").click();
+  await button(page, "Use: Growth tonic").click();
+  await expect(button(page, "Use: Growth tonic")).toBeDisabled();
+  await expect(page.getByText("Used today")).toBeVisible();
+});
+
+test("nothing on the table covers the menu at common window sizes", async ({
+  page,
+}, info) => {
+  await page.goto("/");
+  await plant(page, "Moss");
+  const sizes =
+    info.project.name === "mobile"
+      ? [[360, 740], [390, 844], [430, 932]]
+      : [[1024, 768], [1200, 900], [1280, 720], [1440, 900], [1920, 1080]];
+  for (const [width, height] of sizes) {
+    await page.setViewportSize({ width, height });
+    for (const name of ["Water", "Pet", "Play", "Backpack", "Shop"])
+      await button(page, name).click({ trial: true, timeout: 4000 });
+    await page.locator(".questTab").click({ trial: true, timeout: 4000 });
+  }
 });

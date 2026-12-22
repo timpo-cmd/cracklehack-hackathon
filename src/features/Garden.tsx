@@ -9,6 +9,7 @@ import {
 } from "../domain/catalog";
 import Icon from "../app/Icon";
 import { useText } from "../app/shared";
+import type { Tool } from "./CareTool";
 export function DemoTools({
   preview,
   onPreview,
@@ -59,7 +60,7 @@ export function DemoTools({
     </details>
   );
 }
-export default function Garden() {
+export default function Garden({ onTool }: { onTool: (tool: Tool) => void }) {
   const s = useGame().save!,
     { t, p, w } = useText();
   const plant = s.plant,
@@ -96,14 +97,9 @@ export default function Garden() {
               goal: a.m,
               unit: "%",
               controls: (
-                <>
-                  <button onClick={() => act({ type: "water", amount: 15 })}>
-                    {t("Small drink")}
-                  </button>
-                  <button onClick={() => act({ type: "water", amount: 22 })}>
-                    +22
-                  </button>
-                </>
+                <button onClick={() => onTool("water")}>
+                  {p(["Take the watering can", "Giesskanne nehmen"])}
+                </button>
               ),
             },
             {
@@ -136,8 +132,8 @@ export default function Garden() {
               goal: 65,
               unit: "%",
               controls: (
-                <button onClick={() => act({ type: "fertilize" })}>
-                  {t("Feed soil")}
+                <button onClick={() => onTool("fertilize")}>
+                  {p(["Take the fertiliser", "Dünger nehmen"])}
                 </button>
               ),
             },
@@ -183,6 +179,9 @@ export default function Garden() {
                     onClick={() => act({ type: "humidity", value: humid })}
                   >
                     {humid}% ✓
+                  </button>
+                  <button onClick={() => onTool("mist")}>
+                    {p(["Take the mister", "Sprühflasche nehmen"])}
                   </button>
                 </>
               ),

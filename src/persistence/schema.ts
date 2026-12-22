@@ -6,10 +6,32 @@ import {
   eligible,
   milestones,
 } from "../domain/catalog";
+import { freshAdventure, ornamentIds, questIds, visitorIds } from "../domain/adventure";
 const score = z.number().min(0).max(100),
   time = z.number().int().nonnegative().max(8640000000000000),
   id = z.string().min(1).max(128);
 const date = z.iso.date();
+const count = z.number().int().min(0).max(1e7);
+const adventure = z.object({
+  clovers: count,
+  giftDay: z.number().int().min(0).max(6),
+  lastGift: date.nullable(),
+  day: z.object({
+    date,
+    done: z.array(z.enum(questIds)).max(questIds.length),
+    swap: z.number().int().min(0).max(2).nullable(),
+    chest: z.boolean(),
+    visits: z.array(z.enum(["day", "evening"])).max(2),
+    tonic: z.boolean(),
+  }),
+  week: z.object({ start: date, done: count, paid: z.boolean() }),
+  met: z.partialRecord(z.enum(visitorIds), count),
+  helpers: z.object({ tonic: count, globe: count }),
+  ornaments: z.array(z.enum(ornamentIds)).max(ornamentIds.length),
+  shown: z.enum(ornamentIds).nullable(),
+  globeUntil: time.nullable(),
+  tutorial: z.boolean(),
+});
 export const prefs = z.object({
   locale: z.enum(["en", "de"]),
   timeZone: z
@@ -80,17 +102,17 @@ export const schema = z
       cumulativeCareDays: z.number().int().nonnegative(),
       unlockedCosmetics: z
         .array(z.enum([...pots, "wood", "glasshouse", "cottage", "window"]))
-        .max(8),
+        .max(pots.length + 4),
       achievementIds: z.array(z.enum(milestones)).max(milestones.length),
       completedTaskKeys: z
         .array(
           z
             .string()
             .regex(
-              /^\d{4}-\d{2}-\d{2}-(inspect|fact|special|threat|game-pests|game-pollinate)$/,
+              /^\d{4}-\d{2}-\d{2}-(inspect|fact|special|threat|game-pests|game-pollinate|game-rain)$/,
             ),
         )
-        .max(6),
+        .max(7),
       pairGame: z
         .object({
           bestMoves: z
@@ -105,6 +127,8 @@ export const schema = z
       completedExperimentIds: z.array(z.enum(["light", "moisture"])).max(2),
       facts: z.array(z.enum(speciesIds)).max(speciesIds.length),
       quizzes: z.array(z.enum(speciesIds)).max(speciesIds.length).default([]),
+      // Older saves start the daily game from here.
+      adventure: adventure.default(freshAdventure),
     }),
     journal: z
       .array(z.object({ id, timestamp: time, messageKey: id, type: id }))

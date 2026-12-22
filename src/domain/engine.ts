@@ -13,6 +13,14 @@ import {
 } from "./catalog";
 import { H, D, local, climate } from "./time";
 import { threatToday } from "./activities";
+import {
+  adventure,
+  finish,
+  freshAdventure,
+  globeActive,
+  type AdventureAction,
+  type Quest,
+} from "./adventure";
 import type { Save, Settings, Mode } from "../persistence/schema";
 export const clamp = (v: number, min = 0, max = 100) =>
   Math.min(max, Math.max(min, v));
@@ -55,7 +63,8 @@ export function createPlant(
       health: 95,
       bond: 10,
       environment: {
-        soilMoisture: a.m,
+        // A thirsty seed makes the first watering count.
+        soilMoisture: a.m - 20,
         lightDose: a.l,
         nutrients: 70,
         temperatureC: a.t,
@@ -85,6 +94,7 @@ export function createPlant(
       completedExperimentIds: [],
       facts: [],
       quizzes: [],
+      adventure: freshAdventure(),
     },
     journal: [
       {
@@ -168,6 +178,7 @@ export function advanceSimulation(old: Save, target: number): Save {
       c = climate(s, t);
     const rate = s.settings.vacationMode ? 0.15 : 1;
     e.soilMoisture = clamp(e.soilMoisture - dt * (c.day ? 1.1 : 0.65) * rate);
+    if (globeActive(s, t)) e.soilMoisture = Math.max(e.soilMoisture, a.m);
     e.nutrients = clamp(e.nutrients - 0.18 * dt * rate);
     e.lightDose = clamp(
       e.lightDose +
@@ -266,9 +277,17 @@ function reward(s: Save, points: number, activeVisit = true) {
   }
 }
 export const pairBonus = 15;
+/** Clovers for every new level. */
+export const levelPay = 25;
+/** How close to the target still counts as just right, in percent. */
+export const nearGoal = 8;
+const dose = (n: number) => Number.isInteger(n) && n > 0 && n <= 100;
 export type Action =
+  | AdventureAction
   | { type: "pairs"; moves: number }
-  | { type: "water"; amount: 15 | 22 }
+  | { type: "water"; amount: number }
+  | { type: "fertilize"; amount?: number }
+  | { type: "affection"; brushed?: boolean }
   | { type: "light"; value: Save["plant"]["environment"]["lightSetting"] }
   | { type: "temperature" | "humidity"; value: number }
   | { type: "diagnose" | "infest"; value: Pest }
@@ -276,11 +295,9 @@ export type Action =
   | { type: "lab"; value: Experiment }
   | { type: "settings"; value: Settings }
   | { type: "threat" | "quiz"; value: number }
-  | { type: "game"; value: "pests" | "pollinate"; score: number }
+  | { type: "game"; value: "pests" | "pollinate" | "rain"; score: number }
   | {
       type:
-        | "fertilize"
-        | "affection"
         | "inspect"
         | "treat"
         | "fact"
@@ -296,7 +313,8 @@ export function act(old: Save, action: Action, now: number): Save {
     date = climate(s).date,
     t = p.lastUpdatedAt;
   let xp = 0,
-    key: string = action.type;
+    key: string = action.type,
+    quest: Quest | undefined;
   const initialLevel = level(g.xp).n;
   // Marks a once-per-day task done; false when it was already done today.
   const once = (task: string) => {
@@ -307,8 +325,26 @@ export function act(old: Save, action: Action, now: number): Save {
     return true;
   };
   switch (action.type) {
+    case "greet":
+    case "gift":
+    case "chest":
+    case "week":
+    case "tutorial":
+    case "swap":
+    case "use":
+    case "buy":
+    case "show": {
+      const result = adventure(s, action);
+      if (!result) return s;
+      ({ key, xp, quest } = result);
+      break;
+    }
     case "special": {
-      if (!once("special")) return s;
+      if (!once("special")) {
+        if (finish(s, "special")) log(s, "quest");
+        return s;
+      }
+      quest = "special";
       xp = 15;
       const form = a.form;
       if (form === "conifer") e.temperatureC = a.t;
@@ -342,10 +378,15 @@ export function act(old: Save, action: Action, now: number): Save {
       if (
         !Number.isSafeInteger(action.score) ||
         action.score < 3 ||
-        !["pests", "pollinate"].includes(action.value) ||
-        !once("game-" + action.value)
+        !["pests", "pollinate", "rain"].includes(action.value) ||
+        (action.value === "rain" && action.score < 10)
       )
         return s;
+      quest = action.value;
+      if (!once("game-" + action.value)) {
+        if (finish(s, quest)) log(s, "quest");
+        return s;
+      }
       xp = Math.min(10, action.score);
       key = "gameBonus";
       break;
@@ -355,23 +396,40 @@ export function act(old: Save, action: Action, now: number): Save {
     case "skip":
       p.firstWater = false;
       return s;
-    case "water":
-      xp = e.soilMoisture < a.m - 5 ? 10 : 0;
+    case "water": {
+      if (!dose(action.amount)) return s;
+      const dry = e.soilMoisture < a.m - nearGoal;
+      xp = dry ? 10 : 0;
       e.soilMoisture = clamp(e.soilMoisture + action.amount);
+      // Stopping at the right moment is worth a little more.
+      if (dry && Math.abs(e.soilMoisture - a.m) <= nearGoal) {
+        xp = 15;
+        key = "waterPerfect";
+      }
       p.firstWater = false;
+      if (Math.abs(e.soilMoisture - a.m) <= nearGoal) quest = "water";
       if (e.soilMoisture > 80) {
         p.health = clamp(p.health - 2, 12);
         key = "wet";
       }
       break;
-    case "fertilize":
-      xp = e.nutrients < 45 ? 10 : 0;
-      e.nutrients = clamp(e.nutrients + 24);
+    }
+    case "fertilize": {
+      const amount = action.amount ?? 24;
+      if (!dose(amount)) return s;
+      const poor = e.nutrients < 45;
+      xp = poor ? 10 : 0;
+      e.nutrients = clamp(e.nutrients + amount);
+      if (poor && Math.abs(e.nutrients - 65) <= nearGoal) {
+        xp = 15;
+        key = "feedPerfect";
+      }
       if (e.nutrients > 85) {
         p.health = clamp(p.health - 1, 12);
         key = "excess";
       }
       break;
+    }
     case "temperature":
     case "humidity": {
       const temp = action.type === "temperature",
@@ -392,6 +450,7 @@ export function act(old: Save, action: Action, now: number): Save {
       e.lightSetting = action.value;
       break;
     case "inspect":
+      quest = "inspect";
       if (p.pest && !p.pest.completedStepIds.includes("inspect"))
         p.pest.completedStepIds.push("inspect");
       break;
@@ -420,6 +479,7 @@ export function act(old: Save, action: Action, now: number): Save {
       p.pest.recoverAt = t + H;
       break;
     case "affection":
+      if (action.brushed) quest = "brush";
       if (p.lastAffectionDay !== date) {
         xp = 2;
         p.bond = clamp(p.bond + 2);
@@ -427,6 +487,7 @@ export function act(old: Save, action: Action, now: number): Save {
       }
       break;
     case "fact":
+      quest = "fact";
       if (!g.facts.includes(p.speciesId)) {
         g.facts.push(p.speciesId);
         xp = 5;
@@ -434,6 +495,7 @@ export function act(old: Save, action: Action, now: number): Save {
       break;
     case "pairs": {
       if (!Number.isSafeInteger(action.moves) || action.moves < 3) return s;
+      quest = "pairs";
       const record = g.pairGame;
       record.bestMoves = Math.min(
         record.bestMoves ?? action.moves,
@@ -482,7 +544,12 @@ export function act(old: Save, action: Action, now: number): Save {
   if ((action.type === "inspect" || action.type === "fact") && once(action.type))
     xp += 15;
   if (xp) reward(s, xp);
+  if (quest && finish(s, quest)) log(s, "quest");
   log(s, key);
-  if (level(g.xp).n > initialLevel) log(s, "levelUp");
+  const risen = level(g.xp).n - initialLevel;
+  if (risen > 0) {
+    g.adventure.clovers += risen * levelPay;
+    log(s, "levelUp");
+  }
   return s;
 }

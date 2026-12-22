@@ -3,9 +3,9 @@ import { useGame, prefs, reset, restore, exportFile } from "../store/gameStore";
 import { useText } from "../app/shared";
 import type { Settings as Prefs } from "../persistence/schema";
 import SettingsExtra from "./SettingsExtra";
-export default function Settings() {
+export default function Settings({ onTutorial }: { onTutorial?: () => void }) {
   const { settings: s, save, mode, error } = useGame(),
-    { t, w } = useText(),
+    { t, w, p } = useText(),
     [raw, setRaw] = useState(""),
     [invalid, bad] = useState(false);
   const update = <K extends keyof Prefs>(key: K, value: Prefs[K]) =>
@@ -76,6 +76,13 @@ export default function Settings() {
           ),
         )}
       </div>
+      {onTutorial && (
+        <section className="panel">
+          <button onClick={onTutorial}>
+            {p(["Show the tutorial again", "Tutorial nochmals zeigen"])}
+          </button>
+        </section>
+      )}
       <section className="panel">
         <h2>{t("Local save")}</h2>
         <p>

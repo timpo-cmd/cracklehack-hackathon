@@ -1,4 +1,5 @@
 export const german = {
+  Done: "Fertig",
   "Choose your seed": "Wähle deinen Samen",
   "Plant name (optional)": "Pflanzenname (optional)",
   "Choose a new seed": "Neuen Samen wählen",
@@ -108,14 +109,12 @@ export const german = {
   "Rescue plan: inspect, treat symptoms and restore the target ranges.":
     "Rettungsplan: untersuche, behandle und stelle die Zielwerte ein.",
   "Soil moisture": "Bodenfeuchte",
-  "Small drink": "Kleiner Schluck",
   "Light dose": "Lichtdosis",
   "Light setting": "Lichteinstellung",
   Shade: "Schatten",
   Indirect: "Indirekt",
   Bright: "Hell",
   Nutrients: "Nährstoffe",
-  "Feed soil": "Erde düngen",
   Temperature: "Temperatur",
   Humidity: "Luftfeuchte",
   "Plant health": "Gesundheit",

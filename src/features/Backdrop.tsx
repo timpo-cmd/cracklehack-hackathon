@@ -18,6 +18,20 @@ export default function Backdrop({ phase }: { phase: Phase }) {
           <img src={`/studio/tall-${name}.webp`} alt="" />
         </picture>
       ))}
+      {/* Dust in the window light; after dark a few fireflies. */}
+      <div className={"motes " + phase}>
+        {Array.from({ length: 22 }, (_, i) => (
+          <i
+            key={i}
+            style={{
+              left: ((i * 61.8) % 100) + "%",
+              top: ((i * 41.4 + 8) % 78) + "%",
+              animationDelay: -(i * 1.73) + "s",
+              animationDuration: 11 + (i % 7) * 2.3 + "s",
+            }}
+          />
+        ))}
+      </div>
     </div>
   );
 }

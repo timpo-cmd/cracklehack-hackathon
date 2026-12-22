@@ -1,6 +1,7 @@
 import { useSyncExternalStore } from "react";
 import { z } from "zod";
 import { speciesIds, stage, rescueIds, catalog } from "../domain/catalog";
+import { visitorIds } from "../domain/adventure";
 import type { Mode, Save } from "../persistence/schema";
 
 // Progress that outlives a single plant: the herbarium, game records and
@@ -21,6 +22,7 @@ const schema = z.object({
   shared: z.number().int().min(0).max(1e6).default(0),
   mapSeen: z.boolean().default(false),
   pestsBest: z.number().int().min(0).max(1e4).default(0),
+  rainBest: z.number().int().min(0).max(1e4).default(0),
   pollinateBest: z.number().int().min(0).max(1e4).default(0),
   remind: z.boolean().default(false),
 });
@@ -99,7 +101,10 @@ export function badges(save: Save | null, c: Collection): Badge[] {
   const grown = new Set(c.herbarium.map((h) => h.species));
   const ew = rescueIds.filter((id) => catalog[id].status === "EW");
   const st = save ? stage(save.plant.growth) : 0;
+  const met = Object.keys(g?.adventure.met ?? {}).length;
   return [
+    { id: "friend", name: ["Animal friend", "Tierfreund"], hint: ["Meet 5 kinds of visitors.", "Triff 5 Arten von Besuchern."], done: met >= 5 },
+    { id: "ranger", name: ["Ranger", "Wildhüter"], hint: ["Meet every visitor.", "Triff alle Besucher."], done: met >= visitorIds.length },
     { id: "sprout", name: ["First sprout", "Erster Keimling"], hint: ["Reach the sprout stage.", "Erreiche das Keimlingsstadium."], done: st >= 1 || grown.size > 0 },
     { id: "bloom", name: ["Nearly there", "Fast geschafft"], hint: ["Reach the maturing stage.", "Erreiche das Stadium Heranwachsend."], done: st >= 3 || grown.size > 0 },
     { id: "grown", name: ["Fully grown", "Ausgewachsen"], hint: ["Grow a plant to maturity.", "Ziehe eine Pflanze gross."], done: grown.size > 0 },

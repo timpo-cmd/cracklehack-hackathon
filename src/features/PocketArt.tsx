@@ -66,6 +66,17 @@ const drawn = {
       <circle cx="32" cy="32" r="13" fill="#f0b956" stroke="#d99b3c" />
     </>
   ),
+  clover: (
+    <>
+      <path d="M33 34Q36 50 46 58" fill="none" stroke="#3f7a35" strokeWidth="5" />
+      {[0, 90, 180, 270].map((a) => (
+        <g key={a} transform={`rotate(${a + 45} 32 31)`}>
+          <path d="M32 31C20 25 16 11 25 7Q30 5 32 11Q34 5 39 7C48 11 44 25 32 31Z" fill="#5fae4c" stroke="#357a30" />
+          <path d="M32 27V16" fill="none" stroke="#b7e09a" strokeWidth="2.4" />
+        </g>
+      ))}
+    </>
+  ),
   seed: (
     <>
       <path d="M32 58Q30 42 33 30" fill="none" stroke="#5f8a3e" strokeWidth="5" />

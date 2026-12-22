@@ -1,5 +1,15 @@
 import type { Pair } from "../domain/catalog";
+import { visitorIds, visitors } from "../domain/adventure";
 export const words: Record<string, Pair> = {
+  ...Object.fromEntries(
+    visitorIds.map((id) => [
+      "greet-" + id,
+      [
+        visitors[id].name[0] + " came to visit.",
+        "Besuch: " + visitors[id].name[1] + ".",
+      ] as const,
+    ]),
+  ),
   pairs: ["All three garden pairs found!", "Alle drei Gartenpaare gefunden!"],
   levelUp: [
     "A new level and a new decoration!",
@@ -18,6 +28,8 @@ export const words: Record<string, Pair> = {
     "The soil is saturated. Let it dry for a while.",
     "Die Erde ist nass. Lass sie etwas trocknen.",
   ],
+  waterPerfect: ["Watered just right!", "Genau richtig gegossen!"],
+  feedPerfect: ["Fed just right!", "Genau richtig gedüngt!"],
   fertilize: ["Nutrients added.", "Nährstoffe ergänzt."],
   excess: [
     "The soil is rich. Pause feeding for a while.",
@@ -69,6 +81,10 @@ export const words: Record<string, Pair> = {
   sage: ["Sage ceramic", "Salbeikeramik"],
   cream: ["Ivory ceramic", "Elfenbeinkeramik"],
   "terracotta-glazed": ["Glazed terracotta", "Glasierte Terrakotta"],
+  porcelain: ["Painted porcelain", "Bemaltes Porzellan"],
+  copper: ["Hammered copper", "Gehämmertes Kupfer"],
+  kintsugi: ["Kintsugi gold", "Kintsugi-Gold"],
+  starlight: ["Starlight", "Sternenlicht"],
   wood: ["Wooden saucer", "Holzuntersetzer"],
   glasshouse: ["Glasshouse", "Glashaus"],
   cottage: ["Rose cottage", "Rosengarten"],
@@ -81,6 +97,15 @@ export const words: Record<string, Pair> = {
   threatOk: ["You protected your species from a threat.", "Du hast deine Art vor einer Bedrohung geschützt."],
   threatMiss: ["The threat was not stopped this time.", "Die Bedrohung wurde diesmal nicht gestoppt."],
   quizPassed: ["Species quiz passed.", "Artenquiz bestanden."],
+  gift: ["Today's gift is yours.", "Das heutige Geschenk gehört dir."],
+  chest: ["Quest chest opened.", "Aufgabentruhe geöffnet."],
+  weekGoal: ["Weekly goal reached.", "Wochenziel erreicht."],
+  swap: ["Quest swapped.", "Aufgabe getauscht."],
+  quest: ["Quest done! +10 clovers", "Aufgabe erledigt! +10 Klee"],
+  buy: ["A new find from the clover shop.", "Ein neuer Fund aus dem Kleeladen."],
+  "use-tonic": ["The tonic lets your plant grow.", "Das Elixier lässt deine Pflanze wachsen."],
+  "use-globe": ["The water globe keeps the soil moist.", "Die Wasserkugel hält die Erde feucht."],
+  tutorialDone: ["You know the basics now.", "Du kennst jetzt die Grundlagen."],
   gameBonus: ["Minigame bonus collected.", "Minispiel-Bonus erhalten."],
   curious: ["Curious", "Neugierig"],
   gentle: ["Gentle", "Sanft"],

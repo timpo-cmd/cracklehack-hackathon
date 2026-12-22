@@ -14,7 +14,16 @@ import {
   rescueIds,
   stage,
   speciesIds,
+  cosmetics,
 } from "../domain/catalog";
+import {
+  questsFor,
+  thisWeek,
+  today,
+  visitorFor,
+  visitorIds,
+  visitors,
+} from "../domain/adventure";
 import { local, D, H, climate } from "../domain/time";
 import { importSave } from "../persistence/schema";
 import { respond } from "../domain/personality";
@@ -51,12 +60,37 @@ describe("greenhouse", () => {
     const s = plant();
     s.plant.environment.soilMoisture = 27;
     let a = act(s, { type: "water", amount: 22 }, now);
-    expect(a.progression.xp).toBe(10);
+    // 49% is within reach of the 55% target, so it counts as just right.
+    expect(a.progression.xp).toBe(15);
     expect(a.plant.environment.soilMoisture).toBe(49);
     for (let n = 0; n < 4; n++) a = act(a, { type: "water", amount: 22 }, now);
     expect(a.plant.health).toBeLessThan(95);
-    expect(a.progression.xp).toBe(10);
+    expect(a.progression.xp).toBe(15);
     expect(s.plant.environment.soilMoisture).toBe(27);
+  });
+  it("pays extra for stopping in the target range and rejects odd doses", () => {
+    const s = plant(),
+      e = s.plant.environment,
+      goal = catalog[s.plant.speciesId].m;
+    e.soilMoisture = goal - 30;
+    e.nutrients = 30;
+    const exact = act(s, { type: "water", amount: 30 }, now);
+    expect(exact.progression.xp).toBe(15);
+    expect(exact.journal[0].messageKey).toBe("waterPerfect");
+    expect(act(s, { type: "water", amount: 8 }, now).progression.xp).toBe(10);
+    // A second dose never pays twice.
+    expect(act(exact, { type: "water", amount: 1 }, now).progression.xp).toBe(15);
+    const fed = act(s, { type: "fertilize", amount: 35 }, now);
+    expect(fed.plant.environment.nutrients).toBe(65);
+    expect(fed.journal[0].messageKey).toBe("feedPerfect");
+    for (const amount of [0, -5, 1.5, NaN, 101]) {
+      expect(
+        act(s, { type: "water", amount }, now).plant.environment.soilMoisture,
+      ).toBe(goal - 30);
+      expect(
+        act(s, { type: "fertilize", amount }, now).plant.environment.nutrients,
+      ).toBe(30);
+    }
   });
   it("keeps affection outside biology and rewards it once a day", () => {
     const s = plant(),
@@ -147,6 +181,15 @@ describe("greenhouse", () => {
     const a = act(s, { type: "equip", value: "sage" }, s.plant.lastUpdatedAt);
     expect(a.plant.potId).toBe("sage");
     expect(a.plant.environment).toEqual(s.plant.environment);
+  });
+  it("keeps a save valid once every pot and room is unlocked", () => {
+    let s = plant();
+    s.progression.xp = 5000;
+    s = act(s, { type: "inspect" }, now);
+    expect(s.progression.unlockedCosmetics).toHaveLength(cosmetics.length);
+    s = act(s, { type: "equip", value: "starlight" }, now);
+    expect(s.plant.potId).toBe("starlight");
+    expect(importSave(JSON.stringify(s), "normal").plant.potId).toBe("starlight");
   });
   it("offers twenty real threatened species with complete data", () => {
     expect(rescueIds).toHaveLength(20);
@@ -311,5 +354,89 @@ describe("daylight", () => {
     expect(at("2026-12-21T07:15:00Z")).toBe("dawn");
     expect(at("2026-12-21T18:30:00Z", "America/Los_Angeles")).toBe("forenoon");
     expect(at("2026-12-21T08:30:00Z", "Australia/Sydney", "south")).toBe("golden");
+  });
+
+  it("gives three different quests a day and a chest once all are done", () => {
+    const s = plant();
+    expect(questsFor(s)).toEqual(["water", "pairs", "visitor"]);
+    for (let day = 0; day < 300; day++) {
+      const date = new Date(now + day * D).toISOString().slice(0, 10);
+      expect(new Set(questsFor(s, date)).size).toBe(3);
+    }
+    expect(act(s, { type: "chest" }, now).progression.adventure.clovers).toBe(0);
+    let a = act(s, { type: "pairs", moves: 5 }, now);
+    a = act(a, { type: "pairs", moves: 5 }, now);
+    expect(a.progression.adventure.day.done).toEqual(["pairs"]);
+    expect(a.progression.adventure.clovers).toBe(10);
+    a = act(a, { type: "water", amount: 20 }, now);
+    a = act(a, { type: "greet" }, now);
+    expect(a.progression.adventure.day.done).toHaveLength(3);
+    const before = a.progression.adventure.clovers;
+    a = act(a, { type: "chest" }, now);
+    a = act(a, { type: "chest" }, now);
+    expect(a.progression.adventure.clovers).toBe(before + 30);
+    expect(importSave(JSON.stringify(a), "normal")).toEqual(a);
+    // The next day brings a new list.
+    const later = advanceSimulation(a, now + D);
+    expect(today(later).done).toEqual([]);
+    expect(thisWeek(later).done).toBeLessThanOrEqual(3);
+  });
+  it("swaps one open quest a day for a new one that can be done", () => {
+    for (let day = 0; day < 60; day++)
+      for (const value of [0, 1, 2]) {
+        const s = advanceSimulation(plant(), now + day * D),
+          old = questsFor(s),
+          a = act(s, { type: "swap", value }, s.plant.lastUpdatedAt),
+          list = questsFor(a);
+        expect(new Set(list).size).toBe(3);
+        expect(list[value]).not.toBe(old[value]);
+        expect(questsFor(act(a, { type: "swap", value: (value + 1) % 3 }, a.plant.lastUpdatedAt))).toEqual(list);
+      }
+  });
+  it("hands out one gift a day and waits for missed days", () => {
+    let s = act(plant(), { type: "gift" }, now);
+    s = act(s, { type: "gift" }, now);
+    expect(s.progression.adventure).toMatchObject({ clovers: 15, giftDay: 1 });
+    s = act(s, { type: "gift" }, now + 5 * D);
+    expect(s.progression.adventure).toMatchObject({ giftDay: 2, helpers: { tonic: 1 } });
+  });
+  it("lets a visitor be met once per visit and collects every kind", () => {
+    const s = plant(),
+      a = act(s, { type: "greet" }, now),
+      b = act(a, { type: "greet" }, now);
+    expect(Object.values(a.progression.adventure.met)).toEqual([1]);
+    expect(b.progression.adventure).toEqual(a.progression.adventure);
+    const seen = new Set<string>();
+    for (let day = 0; day < 400; day++)
+      for (const slot of ["day", "evening"] as const) {
+        const id = visitorFor("x", new Date(now + day * D).toISOString().slice(0, 10), slot);
+        if (visitors[id].when) expect(slot).toBe("evening");
+        seen.add(id);
+      }
+    expect(seen.size).toBe(visitorIds.length);
+  });
+  it("sells helpers and ornaments for clovers and never on credit", () => {
+    const s = plant();
+    expect(act(s, { type: "buy", value: "gnome" }, now).progression.adventure.ornaments).toEqual([]);
+    s.progression.adventure.clovers = 100;
+    let a = act(s, { type: "buy", value: "globe" }, now);
+    a = act(a, { type: "buy", value: "stones" }, now);
+    expect(a.progression.adventure).toMatchObject({ clovers: 0, shown: "stones" });
+    a = act(a, { type: "use", value: "globe" }, now);
+    const goal = catalog[a.plant.speciesId].m;
+    expect(advanceSimulation(a, now + 1.9 * D).plant.environment.soilMoisture).toBeGreaterThanOrEqual(goal);
+    expect(advanceSimulation(a, now + 4 * D).plant.environment.soilMoisture).toBeLessThan(goal);
+    s.progression.adventure.helpers.tonic = 2;
+    a = act(s, { type: "use", value: "tonic" }, now);
+    a = act(a, { type: "use", value: "tonic" }, now);
+    expect(a.plant.growth).toBe(4);
+    expect(a.progression.adventure.helpers.tonic).toBe(1);
+  });
+  it("opens saves from before the daily game", () => {
+    const old = JSON.parse(JSON.stringify(plant()));
+    delete old.progression.adventure;
+    const s = importSave(JSON.stringify(old), "normal");
+    expect(s.progression.adventure).toMatchObject({ clovers: 0, tutorial: false });
+    expect(act(s, { type: "gift" }, now).progression.adventure.clovers).toBe(15);
   });
 });
