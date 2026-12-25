@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { rustle } from "../app/sound";
 import { useText } from "../app/shared";
@@ -495,8 +496,8 @@ export default function CareTool(props: Props) {
         {tool === "fertilize" && <FeedBag top={top} />}
         <canvas ref={canvas} aria-hidden="true" />
         <div ref={hand} className="careHand">
-          <img src={`/studio/tool-${kit.art}.webp`} alt="" draggable={false} hidden={empty} />
-          {tool === "fertilize" && <img src="/studio/tool-scoop-empty.webp" alt="" draggable={false} hidden={!empty} />}
+          <img src={asset(`studio/tool-${kit.art}.webp`)} alt="" draggable={false} hidden={empty} />
+          {tool === "fertilize" && <img src={asset("studio/tool-scoop-empty.webp")} alt="" draggable={false} hidden={!empty} />}
         </div>
       </div>
       <div className={"careGauge " + state}>
@@ -554,7 +555,7 @@ function FeedBag({ top }: { top: number }) {
   return (
     <svg className="feedBag" viewBox={`46 ${top} 228 ${333 - top}`} aria-hidden="true">
       <ellipse cx="66" cy="318" rx="27" ry="6" fill="#1d1c12" opacity=".35" />
-      <image href="/studio/tool-bag.webp" x="-42" y="230" width="216" height="117" />
+      <image href={asset("studio/tool-bag.webp")} x="-42" y="230" width="216" height="117" />
     </svg>
   );
 }

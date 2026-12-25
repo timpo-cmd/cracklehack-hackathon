@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import type { KeyboardEvent } from "react";
 import { useText } from "../app/shared";
 import {
@@ -13,7 +14,7 @@ import type { Save } from "../persistence/schema";
 function Prop({ id, x, y, k }: { id: string; x: number; y: number; k: number }) {
   return (
     <image
-      href={`/studio/critter-${id}.webp`}
+      href={asset(`studio/critter-${id}.webp`)}
       x={x - 120 * k}
       y={y - 100 * k}
       width={240 * k}

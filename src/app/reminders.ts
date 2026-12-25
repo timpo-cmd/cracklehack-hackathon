@@ -1,3 +1,4 @@
+import { asset } from "./asset";
 import { useEffect } from "react";
 import { catalog } from "../domain/catalog";
 import { useGame } from "../store/gameStore";
@@ -26,8 +27,8 @@ export function useWateringReminder() {
         ? "Zeit zum Giessen in deinem Gewächshaus."
         : "Time to water your greenhouse.";
       const reg = await navigator.serviceWorker?.getRegistration();
-      if (reg) await reg.showNotification(title, { body, icon: "/icon-192.png", tag: "water" });
-      else new Notification(title, { body, icon: "/icon-192.png", tag: "water" });
+      if (reg) await reg.showNotification(title, { body, icon: asset("icon-192.png"), tag: "water" });
+      else new Notification(title, { body, icon: asset("icon-192.png"), tag: "water" });
     };
     void check();
     const id = setInterval(() => void check(), 60000);

@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import { useState } from "react";
 import { useText } from "../app/shared";
 import { dispatch, useGame } from "../store/gameStore";
@@ -34,7 +35,7 @@ import { PocketIcon } from "./PocketArt";
 import Icon from "../app/Icon";
 
 const Picture = ({ id, className }: { id: string; className?: string }) => (
-  <img className={className} src={`/studio/critter-${id}.webp`} alt="" draggable={false} />
+  <img className={className} src={asset(`studio/critter-${id}.webp`)} alt="" draggable={false} />
 );
 export function Clovers({ n, plus }: { n: number; plus?: boolean }) {
   const { p } = useText();

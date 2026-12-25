@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import { useEffect, useRef, useState, type PointerEvent } from "react";
 import { dispatch, useGame } from "../store/gameStore";
 import { updateCollection, useCollection } from "../store/collection";
@@ -211,7 +212,7 @@ export function RainCatch() {
       dpr = Math.min(2, devicePixelRatio || 1),
       pot = new Image(),
       begin = performance.now();
-    pot.src = "/studio/pot-" + (save?.plant.potId ?? "clay") + ".webp";
+    pot.src = asset(`studio/pot-${save?.plant.potId ?? "clay"}.webp`);
     c.width = 300 * dpr;
     c.height = 300 * dpr;
     let frame = 0,

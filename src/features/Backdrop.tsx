@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import { useEffect, useState } from "react";
 import type { Phase } from "../app/daylight";
 
@@ -13,9 +14,9 @@ export default function Backdrop({ phase }: { phase: Phase }) {
         <picture key={name}>
           <source
             media="(min-width: 780px), (min-width: 600px) and (max-height: 520px)"
-            srcSet={`/studio/wide-${name}.webp`}
+            srcSet={asset(`studio/wide-${name}.webp`)}
           />
-          <img src={`/studio/tall-${name}.webp`} alt="" />
+          <img src={asset(`studio/tall-${name}.webp`)} alt="" />
         </picture>
       ))}
       {/* Dust in the window light; after dark a few fireflies. */}

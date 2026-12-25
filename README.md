@@ -39,6 +39,10 @@ npm run dev
 
 Öffne **http://127.0.0.1:5173**. Vite aktualisiert die Seite beim Bearbeiten. Eine optionale npm-Run-Konfiguration verwendet dieses Verzeichnis und das Script `dev`. Das Terminal genügt auch ohne integrierten JavaScript-Debugger. Die Erstinstallation benötigt Internet. Danach funktionieren Spiel, Simulation und 3D lokal.
 
+## Auf GitHub Pages veröffentlichen
+
+Jeder Push auf `main` testet, baut und veröffentlicht das Spiel über [.github/workflows/pages.yml](.github/workflows/pages.yml). Einmalig muss jemand mit Admin-Rechten im Repository unter **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** wählen. Danach läuft das Spiel unter **https://timpo-cmd.github.io/cracklehack-hackathon/**. Dateien aus `public/` im Code immer über `asset("…")` aus `src/app/asset.ts` einbinden, nie mit führendem `/`.
+
 ## Prüfen und bauen
 
 ```sh

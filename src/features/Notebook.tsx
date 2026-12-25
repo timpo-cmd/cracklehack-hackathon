@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import { useState } from "react";
 import { useText } from "../app/shared";
 import {
@@ -245,7 +246,7 @@ export function Decor() {
             ) : (
               <img
                 className="shelfArt"
-                src={`/studio/pot-${id === "wood" ? "saucer" : id}.webp`}
+                src={asset(`studio/pot-${id === "wood" ? "saucer" : id}.webp`)}
                 alt=""
               />
             )}

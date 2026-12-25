@@ -1,3 +1,4 @@
+import { asset } from "../app/asset";
 import { useId } from "react";
 import { catalog, type Species } from "../domain/catalog";
 import { phases, type Phase } from "../app/daylight";
@@ -106,7 +107,7 @@ export default function PocketPlant({
   const id = useId();
   const top = plantTop(species, growth);
   const cast = reach(phase);
-  const plant = `/studio/${species}-${growth}.webp`;
+  const plant = asset(`studio/${species}-${growth}.webp`);
   const candle = phase === "night" || phase === "dusk";
   const plantBox = { x: 40, y: -20, width: 240, height: 280 };
   const wet = Math.max(0, Math.min(1, (moisture - 25) / 60));
@@ -161,9 +162,9 @@ export default function PocketPlant({
         filter={`url(#${id}soft)`}
       />
       {saucer && (
-        <image href="/studio/pot-saucer.webp" x="40" y="290" width="240" height="50" />
+        <image href={asset("studio/pot-saucer.webp")} x="40" y="290" width="240" height="50" />
       )}
-      <image href={`/studio/pot-${pot}.webp`} x="40" y="200" width="240" height="130" />
+      <image href={asset(`studio/pot-${pot}.webp`)} x="40" y="200" width="240" height="130" />
       {/* Watered earth is darker than dry earth. */}
       <ellipse
         cx="160"
@@ -178,7 +179,7 @@ export default function PocketPlant({
       {candle && (
         <g className="candleGlow" mask={`url(#${id}lee)`}>
           <image
-            href={`/studio/pot-${pot}.webp`}
+            href={asset(`studio/pot-${pot}.webp`)}
             x="40"
             y="200"
             width="240"
@@ -214,7 +215,7 @@ export default function PocketPlant({
       {/* The night glaze shines after dark, above the dimmed drawing. */}
       {candle && pot === "starlight" && (
         <svg className="potGlow" viewBox={`46 ${top} 228 ${333 - top}`} aria-hidden="true">
-          <image href="/studio/pot-starlight-glow.webp" x="40" y="200" width="240" height="130" />
+          <image href={asset("studio/pot-starlight-glow.webp")} x="40" y="200" width="240" height="130" />
         </svg>
       )}
       {alive && (
@@ -257,7 +258,7 @@ export function CrownBadge({ species }: { species: Species }) {
   return (
     <img
       className="crownBadge"
-      src={`/studio/${species}-badge.webp`}
+      src={asset(`studio/${species}-badge.webp`)}
       width="240"
       height="280"
       alt=""
