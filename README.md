@@ -41,7 +41,7 @@ npm run dev
 
 ## Auf GitHub Pages veröffentlichen
 
-Jeder Push auf `main` testet, baut und veröffentlicht das Spiel über [.github/workflows/pages.yml](.github/workflows/pages.yml). Einmalig muss jemand mit Admin-Rechten im Repository unter **Settings → Pages → Build and deployment → Source** die Option **GitHub Actions** wählen. Danach läuft das Spiel unter **https://timpo-cmd.github.io/cracklehack-hackathon/**. Dateien aus `public/` im Code immer über `asset("…")` aus `src/app/asset.ts` einbinden, nie mit führendem `/`.
+Jeder Push auf `main` testet und baut das Spiel über [.github/workflows/pages.yml](.github/workflows/pages.yml) und legt es in den Root des Branches `gh-pages`. Dieser Branch wird jedes Mal überschrieben, also nie von Hand bearbeiten. Einmalig muss jemand mit Admin-Rechten im Repository unter **Settings → Pages → Build and deployment → Source** **Deploy from a branch** und darunter **gh-pages** mit **/ (root)** wählen. Danach läuft das Spiel unter **https://timpo-cmd.github.io/cracklehack-hackathon/**. Dateien aus `public/` im Code immer über `asset("…")` aus `src/app/asset.ts` einbinden, nie mit führendem `/`.
 
 ## Prüfen und bauen
 
