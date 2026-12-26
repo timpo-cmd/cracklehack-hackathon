@@ -7,6 +7,8 @@ import type { Tool } from "./CareTool";
 
 type View = { save: Save; tool: Tool | null; sheet: string | null; since: string };
 type Step = {
+  /** The big button offers this tool during the step. */
+  tool?: Tool;
   /** What the ring points at. */
   target?: string;
   title: Pair;
@@ -29,6 +31,7 @@ const steps: Step[] = [
     button: ["Let's go", "Los geht's"],
   },
   {
+    tool: "water",
     target: '[data-guide="Water"]',
     title: ["It is thirsty", "Sie hat Durst"],
     text: ["Tap Water to take the watering can.", "Tippe auf Giessen, um die Giesskanne zu nehmen."],
@@ -44,6 +47,7 @@ const steps: Step[] = [
     done: (v) => fresh(v, ["water", "waterPerfect", "wet"]),
   },
   {
+    tool: "brush",
     target: '[data-guide="Pet"]',
     title: ["Well done! Now some love", "Gut gemacht! Jetzt etwas Liebe"],
     text: ["Tap Pet to take the soft brush.", "Tippe auf Streicheln, um den weichen Pinsel zu nehmen."],
@@ -74,11 +78,11 @@ const steps: Step[] = [
     done: (v) => !giftReady(v.save) && !v.sheet,
   },
   {
-    target: ".questTab",
+    target: '[data-guide="play"]',
     title: ["Three new quests a day", "Jeden Tag drei neue Aufgaben"],
     text: [
-      "They bring clovers for the shop. Finish all three for an extra reward.",
-      "Sie bringen Klee für den Laden. Für alle drei gibt es eine Extra-Belohnung.",
+      "You find them under Play. They bring clovers for the shop. Finish all three for an extra reward.",
+      "Du findest sie unter Spielen. Sie bringen Klee für den Laden. Für alle drei gibt es eine Extra-Belohnung.",
     ],
     button: ["Finish (+20 clovers)", "Fertig (+20 Klee)"],
   },
@@ -88,9 +92,12 @@ export default function Tutorial({
   save,
   tool,
   sheet,
+  onLesson,
   onPutAway,
   onDone,
-}: Omit<View, "since"> & { onPutAway: () => void; onDone: () => void }) {
+}: Omit<View, "since"> & {
+  onLesson: (tool: Tool | null) => void;
+  onPutAway: () => void; onDone: () => void }) {
   const { p } = useText();
   const [n, setN] = useState(0),
     [ring, setRing] = useState<DOMRect | null>(null),
@@ -99,6 +106,10 @@ export default function Tutorial({
   put.current = onPutAway;
   const newest = useRef(since.current);
   newest.current = save.journal[0].id;
+  useEffect(() => {
+    onLesson(steps[n].tool ?? null);
+    return () => onLesson(null);
+  }, [n, onLesson]);
   const step = steps[n],
     over = !!step.done?.({ save, tool, sheet, since: since.current });
   // Praise is for real work, not for a single tap.
@@ -127,7 +138,8 @@ export default function Tutorial({
     const timer = setInterval(look, 150);
     return () => clearInterval(timer);
   }, [step]);
-  if (sheet) return null;
+  // A finished step must not cover what appears next.
+  if (sheet || (over && !praise)) return null;
   const vh = window.innerHeight,
     vw = window.innerWidth,
     wide = Math.min(340, vw - 28),

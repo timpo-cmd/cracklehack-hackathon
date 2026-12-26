@@ -6,8 +6,6 @@ import {
   milestones,
   stage,
   stages,
-  cosmetics,
-  unlockLevels,
 } from "../domain/catalog";
 import { climate } from "../domain/time";
 import { respond } from "../domain/personality";
@@ -37,10 +35,13 @@ import {
 } from "./Extras";
 import { PestDefense, Pollinator, RainCatch } from "./MiniGames";
 import { pressIntoHerbarium } from "../store/collection";
-import { threatToday } from "../domain/activities";
+import { specialFor, threatToday } from "../domain/activities";
+import { nextStep } from "../domain/nextStep";
 import {
   questsFor,
+  quests as questNames,
   today,
+  visitorNow,
   type Quest,
   type Visitor,
 } from "../domain/adventure";
@@ -101,15 +102,16 @@ function MenuIcon({ menu }: { menu: Sheet }) {
     </span>
   );
 }
-const buttons = [
-  "Water",
-  "Nourish",
-  "Pet",
-  "Play",
-  "Backpack",
-  "Shop",
+const tools = [
+  ["Water", "water"],
+  ["Nourish", "fertilize"],
+  ["Pet", "brush"],
 ] as const;
-const tools = { Water: "water", Nourish: "fertilize", Pet: "brush" } as const;
+const tabs = [
+  ["care", ["Care", "Pflege"], "Pet"],
+  ["play", ["Play", "Spielen"], "Play"],
+  ["backpack", ["Backpack", "Rucksack"], "Backpack"],
+] as const;
 
 export default function PocketHome() {
   const { save, mode, error } = useGame();
@@ -132,11 +134,12 @@ export default function PocketHome() {
   const [shelf, setShelf] = useState<"pots" | "clover">("pots");
   const [guest, setGuest] = useState<Visitor>("ladybug");
   const [replay, setReplay] = useState(false);
+  // The tool the tutorial is teaching right now.
+  const [lesson, setLesson] = useState<Tool | null>(null);
   const dialog = useRef<HTMLDialogElement>(null);
   const plant = save?.plant;
   const xp = save?.progression.xp ?? 0;
   const lv = level(xp);
-  const nextReward = cosmetics.find((id) => unlockLevels[id] === lv.n + 1);
   const priorXp = useRef(xp);
   const mission = save ? missionProgress(save) : null;
   const weather = save ? climate(save) : null;
@@ -157,6 +160,12 @@ export default function PocketHome() {
   const questsDone = save
     ? quests.filter((q) => today(save).done.includes(q)).length
     : 0;
+  const questCount =
+    questsDone < quests.length
+      ? questsDone + "/" + quests.length
+      : save && !today(save).chest
+        ? "!"
+        : "✓";
   const priorQuests = useRef(questsDone);
   const currentStage = plant
     ? mode === "demo" && preview >= 0
@@ -217,6 +226,91 @@ export default function PocketHome() {
       setSheet("play");
     }
   }
+  function greet(id: Visitor) {
+    setGuest(id);
+    perform({ type: "greet" });
+    setSheet("guest");
+  }
+  function open(target: Sheet) {
+    setTool(null);
+    setSheet(target);
+  }
+  /** What the big button says and does: only the most useful step. */
+  function mainStep(): {
+    icon: Parameters<typeof PocketIcon>[0]["name"];
+    note: string;
+    label: string;
+    run: () => void;
+    guide?: string;
+  } {
+    const step = nextStep(save!, threatOpen);
+    const water = {
+      icon: "Water",
+      note: p([`${title} is thirsty`, `${title} hat Durst`]),
+      label: t("Water"),
+      run: () => take("water"),
+      guide: "Water",
+    } as const;
+    const love = {
+      icon: "Pet",
+      note: p([`${title} enjoys your company`, `${title} freut sich über dich`]),
+      label: t("Pet"),
+      run: () => take("brush"),
+      guide: "Pet",
+    } as const;
+    if (lesson) return lesson === "water" ? water : love;
+    switch (step.kind) {
+      case "water":
+        return water;
+      case "love":
+        return love;
+      case "nourish":
+        return {
+          icon: "Nourish",
+          note: p([`${title} is hungry`, `${title} hat Hunger`]),
+          label: t("Nourish"),
+          run: () => take("fertilize"),
+        };
+      case "check":
+        return {
+          icon: "Pet",
+          note: p([`${title} feels unwell`, `${title} geht es nicht gut`]),
+          label: p(["Take a look", "Nachsehen"]),
+          run: () => open("care"),
+        };
+      case "threat":
+        return {
+          icon: "target",
+          note: p(threat!.threat.title),
+          label: p([`Protect ${title}`, `${title} beschützen`]),
+          run: () => open("threat"),
+        };
+      case "reward":
+        return {
+          icon: "target",
+          note: t("Quests complete"),
+          label: p(["Collect your reward", "Belohnung abholen"]),
+          run: () => open("quests"),
+        };
+      case "quest": {
+        const guestNow = visitorNow(save!);
+        return {
+          icon: "target",
+          note: p(["Today's quest", "Aufgabe für heute"]),
+          label: p(
+            step.quest === "special"
+              ? specialFor(save!.plant.speciesId).label
+              : questNames[step.quest],
+          ),
+          run: () =>
+            step.quest === "visitor" && guestNow
+              ? greet(guestNow.id)
+              : go(step.quest),
+        };
+      }
+    }
+  }
+  const main = save ? mainStep() : null;
   function openFromPack(target: Sheet) {
     setFromPack(true);
     setSheet(target);
@@ -226,7 +320,7 @@ export default function PocketHome() {
     play: t("Play"),
     backpack: t("Backpack"),
     shop: t("Shop"),
-    care: t("Care needs"),
+    care: p(["Care", "Pflege"]),
     journal: w("journal"),
     impact: w("impact"),
     settings: w("settings"),
@@ -276,6 +370,18 @@ export default function PocketHome() {
                   </p>
                 )}
               </div>
+              {save && (
+                <button
+                  className="cloverPill"
+                  title={p(["Clover shop", "Kleeladen"])}
+                  onClick={() => {
+                    setShelf("clover");
+                    open("shop");
+                  }}
+                >
+                  <Clovers n={save.progression.adventure.clovers} />
+                </button>
+              )}
               <div className="vitals">
                 {(
                   [
@@ -301,15 +407,6 @@ export default function PocketHome() {
                   </button>
                 ))}
               </div>
-              {threatOpen && (
-                <button
-                  className="threatPill"
-                  onClick={() => setSheet("threat")}
-                >
-                  <Icon id="alert" size={16} />
-                  {p(threat!.threat.title)}
-                </button>
-              )}
               <button
                 className="meadow"
                 aria-label={
@@ -339,11 +436,7 @@ export default function PocketHome() {
                   dark={["night", "dusk", "dawn"].includes(phase)}
                   busy={!!tool}
                   onGift={() => setSheet("gift")}
-                  onGreet={(id) => {
-                    setGuest(id);
-                    perform({ type: "greet" });
-                    setSheet("guest");
-                  }}
+                  onGreet={greet}
                 />
               )}
               {tool && plant && (
@@ -390,142 +483,51 @@ export default function PocketHome() {
               </div>
             </div>
             <div className="careMenu">
-              <div className="scoreRow">
+              {main && (
                 <button
-                  className="levelCard"
-                  onClick={() => setSheet("journal")}
-                  aria-label={
-                    t("Level") +
-                    " " +
-                    lv.n +
-                    ", " +
-                    lv.xp +
-                    "/" +
-                    lv.need +
-                    " XP"
-                  }
+                  className="mainAction"
+                  data-guide={main.guide}
+                  hidden={!!tool}
+                  onClick={main.run}
                 >
-                  <span className="levelCaption">
-                    <b>LVL {lv.n}</b>
+                  <PocketIcon name={main.icon} />
+                  <span>
+                    <small>{main.note}</small> <b>{main.label}</b>
+                  </span>
+                </button>
+              )}
+              {save && (
+                <button className="goalBar" onClick={() => open("impact")}>
+                  <Icon id="sprout" size={18} />
+                  <span>
+                    <b>
+                      {mission!.earned}/{milestones.length}{" "}
+                      {t("Planting pledges")}
+                    </b>
                     <small>
-                      {lv.xp} / {lv.need} XP
+                      {mission!.next
+                        ? p(["Next", "Nächste"]) + ": " + w(mission!.next)
+                        : t("All pledges earned")}
                     </small>
                   </span>
-                  <span className="xpTrack">
-                    <i style={{ width: (lv.xp / lv.need) * 100 + "%" }} />
-                    <strong>XP</strong>
-                  </span>
-                </button>
-                <button
-                  className="streakCard"
-                  onClick={() => {
-                    setTool(null);
-                    setShelf("clover");
-                    setSheet("shop");
-                  }}
-                >
-                  <span title={p(["Clovers", "Klee"])}>
-                    <Clovers n={save?.progression.adventure.clovers ?? 0} />
-                  </span>
-                  <span>
-                    <PocketIcon name="flame" />
-                    {days} {days === 1 ? t("Day") : t("Days")}
-                  </span>
-                </button>
-              </div>
-              <div className="missionRow">
-              {save && (
-                <button
-                  className="missionCard"
-                  onClick={() => setSheet("impact")}
-                >
-                  <span className="missionHead">
-                    <small>{t("Your rescue mission")}</small>
-                    {catalog[save.plant.speciesId].status && (
-                      <StatusBadge
-                        status={catalog[save.plant.speciesId].status!}
-                      />
-                    )}
-                  </span>
-                  <b>
-                    {mission!.earned}/{milestones.length}{" "}
-                    {t("Planting pledges")}
-                  </b>
                   <span className="pledgeTrack">
                     <i style={{ width: mission!.pct + "%" }} />
                   </span>
-                  <small>
-                    {mission!.next
-                      ? t("Next pledge") +
-                        ": " +
-                        w(mission!.next) +
-                        " · " +
-                        mission!.pct +
-                        "%"
-                      : t("All pledges earned")}
-                  </small>
                 </button>
               )}
-              <button
-                className="unlockCard"
-                onClick={() => {
-                  setShelf("pots");
-                  setSheet("shop");
-                }}
-              >
-                <span className="rewardIcon">
-                  <Icon id="decor" size={27} />
-                </span>
-                <span>
-                  {nextReward ? (
-                    <>
-                      <small>{t("Next unlock")}</small>
-                      <b>{w(nextReward)}</b>
-                    </>
-                  ) : (
-                    <b>{t("All decorations unlocked")}</b>
-                  )}
-                </span>
-                {nextReward && <strong>LVL {lv.n + 1}</strong>}
-              </button>
-              </div>
-              <section className="actionTray" aria-label={t("Care needs")}>
-                <button className="questTab" onClick={() => setSheet("quests")}>
-                  {t("Daily quests")} <PocketIcon name="target" />
-                  <span className="questCount">
-                    {questsDone === quests.length
-                      ? save && !today(save).chest
-                        ? "!"
-                        : "✓"
-                      : questsDone + "/" + quests.length}
-                  </span>
-                </button>
-                {buttons.map((label) => (
-                  <button
-                    className="toyAction"
-                    key={label}
-                    data-guide={label}
-                    aria-pressed={
-                      label in tools
-                        ? tool === tools[label as keyof typeof tools]
-                        : undefined
-                    }
-                    onClick={() => {
-                      if (label === "Play" || label === "Backpack" || label === "Shop") setTool(null);
-                      if (label === "Play") setSheet("play");
-                      else if (label === "Backpack") setSheet("backpack");
-                      else if (label === "Shop") {
-                        setShelf("pots");
-                        setSheet("shop");
-                      }
-                      else take(tools[label]);
-                    }}
-                  >
-                    <PocketIcon name={label} />
-                    <b>{t(label)}</b>
+              <nav className="homeNav" aria-label={p(["Menu", "Menü"])}>
+                {tabs.map(([id, label, icon]) => (
+                  <button key={id} data-guide={id} onClick={() => open(id)}>
+                    <PocketIcon name={icon} />
+                    <b>{p(label)}</b>
+                    {id === "play" && (
+                      <span className="questCount" aria-hidden="true">
+                        {questCount}
+                      </span>
+                    )}
                   </button>
                 ))}
-              </section>
+              </nav>
             </div>
             {error && (
               <button
@@ -548,6 +550,7 @@ export default function PocketHome() {
             save={save}
             tool={tool}
             sheet={sheet}
+            onLesson={setLesson}
             onPutAway={() => setTool(null)}
             onDone={() => {
               setReplay(false);
@@ -601,6 +604,16 @@ export default function PocketHome() {
             </div>
             {sheet === "play" && (
               <>
+                {save && (
+                  <button
+                    className="questLink"
+                    onClick={() => setSheet("quests")}
+                  >
+                    <PocketIcon name="target" />
+                    <b>{t("Daily quests")}</b>
+                    <span className="questCount">{questCount}</span>
+                  </button>
+                )}
                 <div className="gameTabs" role="tablist">
                   {(
                     [
@@ -700,6 +713,14 @@ export default function PocketHome() {
             {sheet === "care" && save && (
               <>
                 <p>{respond(save).text}</p>
+                <div className="toolRow">
+                  {tools.map(([label, id]) => (
+                    <button key={id} onClick={() => take(id)}>
+                      <PocketIcon name={label} />
+                      <b>{t(label)}</b>
+                    </button>
+                  ))}
+                </div>
                 <Garden onTool={take} />
               </>
             )}
@@ -712,18 +733,17 @@ export default function PocketHome() {
                       {save.plant.name} · {p(stages[currentStage])}
                     </b>
                     <p>
+                      {t("Level")} {lv.n} · {lv.xp}/{lv.need} XP · {days}{" "}
+                      {days === 1 ? t("Day") : t("Days")}{" "}
+                      {p(["in a row", "in Folge"])}
+                    </p>
+                    <p>
                       {t("Your items")} ·{" "}
                       {save.progression.unlockedCosmetics.map(w).join(", ")}
                     </p>
                   </div>
                 )}
                 <div className="packMenu">
-                  {save && (
-                    <button onClick={() => openFromPack("care")}>
-                      <MenuIcon menu="care" />
-                      {t("Care needs")}
-                    </button>
-                  )}
                   {(
                     [
                       "shop",

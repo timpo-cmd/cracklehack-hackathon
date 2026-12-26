@@ -356,6 +356,8 @@ export function Timelapse() {
 // ---------- Shareable rescue card ----------
 const esc = (t: string) =>
   t.replace(/[&<>"']/g, (ch) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[ch]!);
+/** Where people who receive a card find the game. */
+const GAME_URL = "https://timpo-cmd.github.io/cracklehack-hackathon/";
 async function dataUrl(path: string) {
   const res = await fetch(path);
   if (!res.ok) throw new Error(path);
@@ -381,12 +383,14 @@ export function ShareCard() {
       const copy = plantSvg?.cloneNode(true) as Element | undefined;
       // Shadow and candlelight belong to the room, not to the card.
       copy?.querySelectorAll(".castShadow, .candleGlow").forEach((el) => el.remove());
-      let inner = copy
+      // A picture made from SVG may not load files, so they travel inside it.
+      const pictures = [...(copy?.querySelectorAll("image") ?? [])];
+      await Promise.all(
+        pictures.map(async (el) => el.setAttribute("href", await dataUrl(el.getAttribute("href")!))),
+      );
+      const inner = copy
         ? copy.outerHTML.replace("<svg", '<svg x="190" y="250" width="700" height="760"')
         : "";
-      // A picture made from SVG may not load files, so they travel inside it.
-      for (const path of new Set(inner.match(/\/studio\/[\w-]+\.webp/g)))
-        inner = inner.replaceAll(path, await dataUrl(path));
       const n = save.impact.length;
       const svg = `<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="1350" viewBox="0 0 1080 1350">
 <defs><linearGradient id="bg" x2="0" y2="1"><stop stop-color="#fff9dc"/><stop offset=".6" stop-color="#e3efdb"/><stop offset="1" stop-color="#a4c48b"/></linearGradient></defs>
@@ -408,6 +412,7 @@ ${inner}
           `Hilf mit, ${info.name[1]} zu retten.`,
         ]),
       )}</text>
+<text x="540" y="1312" text-anchor="middle" font-family="Helvetica, Arial, sans-serif" font-size="30" font-weight="700" fill="#233520">${GAME_URL.replace(/^https:\/\/|\/$/g, "")}</text>
 </svg>`;
       const url = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svg);
       const img = new Image();
@@ -424,8 +429,13 @@ ${inner}
         canvas.toBlob((b) => (b ? ok(b) : bad(new Error("blob"))), "image/png"),
       );
       const file = new File([blob], "rootkin-rescue.png", { type: "image/png" });
-      if (navigator.canShare?.({ files: [file] })) {
-        await navigator.share({ files: [file], title: "Rootkin" });
+      const card = {
+        files: [file],
+        title: "Rootkin",
+        text: p(["Rescue a rare plant with me:", "Rette mit mir eine seltene Pflanze:"]) + " " + GAME_URL,
+      };
+      if (navigator.canShare?.(card)) {
+        await navigator.share(card);
       } else {
         const link = document.createElement("a");
         link.href = URL.createObjectURL(blob);

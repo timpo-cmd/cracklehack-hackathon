@@ -24,6 +24,8 @@ import {
   visitorIds,
   visitors,
 } from "../domain/adventure";
+import { nextStep } from "../domain/nextStep";
+import { deviceLocale } from "../app/locale";
 import { local, D, H, climate } from "../domain/time";
 import { importSave } from "../persistence/schema";
 import { respond } from "../domain/personality";
@@ -438,5 +440,37 @@ describe("daylight", () => {
     const s = importSave(JSON.stringify(old), "normal");
     expect(s.progression.adventure).toMatchObject({ clovers: 0, tutorial: false });
     expect(act(s, { type: "gift" }, now).progression.adventure.clovers).toBe(15);
+  });
+});
+
+describe("simple start", () => {
+  it("speaks the first device language it knows", () => {
+    expect(deviceLocale(["de-CH", "en-US"])).toBe("de");
+    expect(deviceLocale(["fr-CH", "de", "en"])).toBe("de");
+    expect(deviceLocale(["en-GB", "de"])).toBe("en");
+    expect(deviceLocale(["fr"])).toBe("en");
+    expect(deviceLocale([])).toBe("en");
+  });
+  it("puts the needs of the plant before the daily game", () => {
+    const s = plant();
+    s.plant.environment.soilMoisture = catalog.basil.m;
+    s.plant.environment.nutrients = 60;
+    expect(nextStep(s, true)).toEqual({ kind: "threat" });
+    expect(nextStep(s, false)).toEqual({ kind: "quest", quest: "water" });
+    s.plant.environment.nutrients = 20;
+    expect(nextStep(s, true).kind).toBe("nourish");
+    s.plant.environment.soilMoisture = 10;
+    expect(nextStep(s, true).kind).toBe("water");
+    s.plant.health = 30;
+    expect(nextStep(s, true).kind).toBe("check");
+  });
+  it("offers the reward once and then a quiet moment", () => {
+    const s = plant();
+    s.plant.environment.soilMoisture = catalog.basil.m;
+    s.plant.environment.nutrients = 60;
+    s.progression.adventure.day = { ...today(s), done: questsFor(s) };
+    expect(nextStep(s, false).kind).toBe("reward");
+    s.progression.adventure.day.chest = true;
+    expect(nextStep(s, false).kind).toBe("love");
   });
 });

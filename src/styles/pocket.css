@@ -44,7 +44,7 @@
   display: grid;
   align-items: stretch;
   gap: 8px;
-  grid-template-areas: "title" "meadow" "vitals" "score" "unlock" "actions";
+  grid-template-areas: "title" "meadow" "vitals" "main" "goal" "nav";
   grid-template-rows: auto minmax(210px, 1fr) auto auto auto auto;
   width: min(100%, 500px);
   min-height: 100svh;
@@ -78,106 +78,6 @@
   font-size: 13px;
   font-weight: 600;
   color: #52644a;
-}
-.scoreRow {
-  grid-area: score;
-  display: grid;
-  grid-template-columns: minmax(0, 1.8fr) minmax(85px, 1fr);
-  gap: 9px;
-}
-.scoreRow button,
-.plantScreen .unlockCard,
-.actionTray {
-  background: var(--paper);
-  border: 1px solid #657a4d24;
-  border-radius: 20px;
-  box-shadow: var(--shadow);
-}
-.scoreRow button:hover:not(:disabled),
-.plantScreen .unlockCard:hover:not(:disabled) {
-  background: #fcfff4;
-}
-.levelCard {
-  padding: 11px 14px;
-  display: grid;
-  gap: 7px;
-  align-content: center;
-}
-.levelCaption,
-.streakCard span {
-  display: flex;
-  align-items: center;
-}
-.levelCaption {
-  justify-content: space-between;
-  gap: 4px;
-}
-.levelCaption b {
-  font-size: clamp(17px, 4.6vw, 23px);
-  line-height: 1;
-}
-.levelCaption small {
-  color: #566650;
-  font-size: 11px;
-  font-variant-numeric: tabular-nums;
-}
-.xpTrack {
-  position: relative;
-  height: 15px;
-  background: #625f81;
-  border-radius: 10px;
-  box-shadow: inset 0 2px 3px #3937476b;
-}
-.xpTrack i {
-  display: block;
-  height: 100%;
-  border-radius: inherit;
-  background: linear-gradient(
-    95deg,
-    #ce8ce7,
-    #f7ae72,
-    #ffdc73,
-    #96db91,
-    #61d3d7
-  );
-  transition: width 0.3s;
-}
-.xpTrack strong {
-  position: absolute;
-  left: 4px;
-  top: 50%;
-  transform: translateY(-50%);
-  font: 900 15px/1 Arial;
-  color: #b6eff0;
-  -webkit-text-stroke: 2px #45394f;
-  paint-order: stroke fill;
-}
-.streakCard {
-  display: grid;
-  align-content: center;
-  justify-content: center;
-  padding: 5px 10px;
-}
-.streakCard span {
-  gap: 6px;
-  justify-content: center;
-  font-weight: 730;
-  font-size: 16px;
-  line-height: 1.15;
-}
-.streakCard span + span {
-  border-top: 1px solid #e5e9da;
-  margin-top: 3px;
-  padding-top: 3px;
-  font-size: 13px;
-}
-.streakCard svg {
-  width: 22px;
-  height: 22px;
-}
-.streakCard span + span svg {
-  width: 16px;
-  height: 16px;
 }
 .vitals {
   grid-area: vitals;
@@ -253,112 +153,11 @@
   grid-area: meadow;
   pointer-events: none;
 }
-.plantScreen .unlockCard {
-  grid-area: unlock;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  text-align: left;
-  padding: 7px 12px;
-  border-radius: 14px;
-  background: #f4f9df;
-}
-.rewardIcon {
-  flex: none;
-  width: 36px;
-  height: 36px;
-  display: grid;
-  place-items: center;
-  border-radius: 12px;
-  color: #397050;
-  background: #dcefc6;
-}
-.unlockCard small,
-.unlockCard b {
-  display: block;
-}
-.unlockCard small {
-  font-size: 11px;
-  font-weight: 600;
-  color: #526549;
-}
-.unlockCard b {
-  font-size: 15px;
-}
-.unlockCard strong {
-  flex: none;
-  margin-left: auto;
-  padding: 4px 8px;
-  border-radius: 9px;
-  background: #e0ebcc;
-  font-size: 12px;
-}
-.actionTray {
-  grid-area: actions;
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 8px 4px;
-  padding: 20px 8px 9px;
-  margin-top: 14px;
-}
-.plantScreen .questTab {
-  position: absolute;
-  top: 0;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  gap: 5px;
-  padding: 5px 10px;
-  min-height: 32px;
-  white-space: nowrap;
-  border: 0;
-  border-radius: 11px;
-  background: #ffdb80;
-  box-shadow: 0 2px 5px #4b513021;
-  font-size: 13px;
-  text-transform: uppercase;
-}
-.questTab::before {
-  content: "";
-  position: absolute;
-  inset: -6px 0;
-}
-.questTab svg {
-  width: 19px;
-  height: 19px;
-  border-radius: 50%;
-}
 .questCount {
   padding: 2px 5px;
   border-radius: 7px;
   background: #ffefb8;
   font-size: 11px;
-}
-.plantScreen .toyAction {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 4px;
-  padding: 3px;
-  border: 0;
-  background: transparent;
-}
-.toyAction svg {
-  width: clamp(45px, min(18vw, 8svh), 85px);
-  aspect-ratio: 1;
-  border-radius: 50%;
-  transition: transform 0.15s;
-}
-.toyAction:hover svg {
-  transform: scale(1.05);
-}
-.toyAction b {
-  font-size: clamp(14px, 4vw, 18px);
-  line-height: 1.15;
-  letter-spacing: -0.025em;
 }
 .careToast:not(:empty),
 .plantScreen .saveAlert {
@@ -433,33 +232,9 @@
   .careMenu {
     grid-area: desk;
     display: grid;
-    grid-template-areas: "score" "unlock" "actions";
+    grid-template-areas: "main" "goal" "nav";
     gap: 14px;
     align-content: center;
-  }
-  .scoreRow {
-    gap: 12px;
-  }
-  .scoreRow button {
-    min-height: 68px;
-  }
-  .levelCaption small {
-    font-size: 13px;
-  }
-  .plantScreen .unlockCard {
-    padding: 12px 16px;
-    border-radius: 18px;
-  }
-  .unlockCard b {
-    font-size: 18px;
-  }
-  .actionTray {
-    padding: 28px 10px 16px;
-    gap: 12px;
-    border-radius: 24px;
-  }
-  .toyAction svg {
-    width: clamp(50px, min(5vw, 7svh), 65px);
   }
   .careToast:not(:empty) {
     align-self: end;
@@ -470,11 +245,6 @@
     padding-top: max(24px, env(safe-area-inset-top));
     gap: 12px;
     grid-template-rows: auto minmax(315px, 1fr) auto auto auto auto;
-  }
-
-  .actionTray {
-    padding-block: 24px 14px;
-    gap: 12px 4px;
   }
 }
 .plantBounce {
@@ -490,9 +260,7 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .plantBounce,
-  .toyAction svg,
-  .xpTrack i {
+  .plantBounce {
     animation: none;
     transition: none;
   }
@@ -739,22 +507,6 @@
   }
   .careMenu {
     gap: 6px;
-  }
-  .scoreRow button {
-    min-height: 52px;
-  }
-  .plantScreen .unlockCard {
-    padding: 4px 8px;
-  }
-  .actionTray {
-    gap: 4px;
-    padding: 17px 5px 7px;
-  }
-  .toyAction svg {
-    width: 42px;
-  }
-  .toyAction b {
-    font-size: 14px;
   }
 }
 
@@ -1174,16 +926,6 @@
   .plantLayout {
     gap: 6px;
   }
-  .scoreRow .levelCard {
-    padding: 8px 12px;
-  }
-  .actionTray {
-    padding: 17px 7px 8px;
-    gap: 6px 4px;
-  }
-  .toyAction svg {
-    width: clamp(42px, 6.2svh, 56px);
-  }
   .careToast:not(:empty) {
     align-self: start;
   }
@@ -1303,43 +1045,6 @@
   flex: none;
   margin-top: 2px;
 }
-.missionRow {
-  grid-area: unlock;
-  display: grid;
-  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
-  gap: 9px;
-}
-.missionRow .unlockCard {
-  grid-area: auto;
-}
-.plantScreen .missionCard {
-  display: grid;
-  gap: 4px;
-  text-align: left;
-  padding: 8px 12px;
-  border-radius: 14px;
-  background: #fff8e2;
-  border: 1px solid #ecd9a0;
-  box-shadow: var(--shadow);
-  color: #3d3a1c;
-}
-.plantScreen .missionCard:hover {
-  background: #fff3d0;
-}
-.missionHead {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 6px;
-}
-.missionCard small {
-  font-size: 11px;
-  font-weight: 650;
-  color: #6a5b2c;
-}
-.missionCard b {
-  font-size: 15px;
-}
 .pledgeTrack {
   display: block;
   height: 7px;
@@ -1428,22 +1133,6 @@
     grid-template-columns: repeat(3, minmax(0, 1fr));
     max-height: 300px;
   }
-  .missionRow {
-    gap: 6px;
-  }
-  .plantScreen .missionCard {
-    padding: 5px 9px;
-    gap: 2px;
-  }
-  .missionCard b {
-    font-size: 13px;
-  }
-  .missionRow .unlockCard .rewardIcon {
-    display: none;
-  }
-  .missionRow .unlockCard b {
-    font-size: 13px;
-  }
 }
 
 /* Living plant: gentle sway, drooping when thirsty or unwell */
@@ -1485,31 +1174,7 @@
   pointer-events: none;
 }
 
-/* Threat notice on the home screen */
-.plantScreen .threatPill {
-  grid-area: meadow;
-  align-self: start;
-  justify-self: end;
-  z-index: 3;
-  display: inline-flex;
-  align-items: center;
-  gap: 6px;
-  margin-top: 4px;
-  padding: 6px 12px;
-  border-radius: 99px;
-  border: 1px solid #e9a45d;
-  background: #fff1dc;
-  color: #7a3f10;
-  font-size: 13px;
-  font-weight: 750;
-  box-shadow: var(--shadow);
-  animation: pillPulse 2.2s ease-in-out infinite;
-}
-@keyframes pillPulse {
-  50% {
-    box-shadow: 0 0 0 6px #f6b56a33;
-  }
-}
+/* Threat event */
 .threatCard {
   display: grid;
   gap: 10px;
@@ -1885,20 +1550,6 @@
   -webkit-mask-image: radial-gradient(ellipse 62% 60% at 50% 55%, #000 55%, transparent 100%);
   mask-image: radial-gradient(ellipse 62% 60% at 50% 55%, #000 55%, transparent 100%);
 }
-.missionRow .unlockCard .rewardIcon {
-  display: none;
-}
-.missionRow .unlockCard {
-  flex-wrap: wrap;
-  gap: 4px 10px;
-}
-.missionRow .unlockCard > span {
-  flex: 1 1 70px;
-  min-width: 0;
-}
-.missionRow .unlockCard strong {
-  flex: none;
-}
 
 /* ===== Studio theme: a real room, lit through the side window ===== */
 .plantScreen {
@@ -2013,10 +1664,6 @@
 }
 
 /* Cards */
-.scoreRow button,
-.plantScreen .unlockCard,
-.plantScreen .missionCard,
-.actionTray,
 .plantScreen .vitals button,
 .plantForm {
   background: var(--card);
@@ -2026,48 +1673,17 @@
   backdrop-filter: blur(16px) saturate(1.2);
   color: #26231d;
 }
-.scoreRow button:hover:not(:disabled),
-.plantScreen .unlockCard:hover:not(:disabled),
-.plantScreen .missionCard:hover {
-  background: #ffffff;
-}
 .plantScreen .vitals button {
   border-radius: 14px;
-}
-.plantScreen .unlockCard strong {
-  background: #e9e9e4;
-  color: #3a3b35;
-}
-.missionCard small,
-.unlockCard small,
-.levelCaption small {
-  color: #55574f;
 }
 .pledgeTrack {
   background: #e6e5de;
 }
-.xpTrack {
-  background: #2f3568;
-}
-.xpTrack i {
-  background: linear-gradient(90deg, #6b78c4, #dd9a4e 28%, #8fba62);
-}
-.plantScreen .questTab {
-  background: linear-gradient(180deg, #f0c995, #e2b37a);
-  color: #3a2a14;
-  box-shadow: 0 4px 10px #6b4a2033;
-}
 .questCount {
   background: #f7e3c4;
 }
-.toyAction svg {
-  filter: drop-shadow(1px 3px 2px #28301f3d);
-}
 .vitals svg {
   border-radius: 0;
-}
-.toyAction b {
-  color: #1f201c;
 }
 .plantScreen .seedPacket {
   --packet: #f6f6f2;
@@ -2186,15 +1802,6 @@
   }
 }
 
-/* The XP label sits beside its bar instead of on top of it. */
-.xpTrack strong {
-  left: auto;
-  right: 8px;
-  font: 800 10px/1 "Helvetica Neue", Arial, sans-serif;
-  letter-spacing: 0.08em;
-  color: #ffffffd9;
-  -webkit-text-stroke: 0;
-}
 
 /* The answer to a care action stays readable next to a threat notice. */
 @media (max-width: 779px) and (min-height: 521px) {
@@ -2312,9 +1919,6 @@
   pointer-events: none;
   filter: var(--tint, none);
 }
-.plantHabitat.caring .threatPill {
-  visibility: hidden;
-}
 .plantHabitat.caring .meadow:disabled {
   opacity: 1;
 }
@@ -2413,11 +2017,6 @@
   display: grid;
   place-items: center;
   background: #fffdf6;
-}
-.plantScreen .toyAction[aria-pressed="true"] {
-  border-radius: 16px;
-  background: #ffffffb8;
-  box-shadow: inset 0 0 0 2px #3f7a4b;
 }
 
 /* ===== Daily game: table, gifts, visitors, clovers ===== */
@@ -2931,4 +2530,192 @@
 }
 .tableScene [role="button"] > :not(:last-child) {
   pointer-events: none;
+}
+
+/* ===== Home screen: one main button, the goal and three tabs ===== */
+.plantHeading {
+  padding-inline: 68px;
+}
+.plantScreen .cloverPill {
+  grid-area: title;
+  align-self: start;
+  justify-self: end;
+  z-index: 3;
+  min-height: 44px;
+  padding: 6px 12px;
+  border: 1px solid #ffffff8c;
+  border-radius: 99px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: #26231d;
+  font-weight: 700;
+}
+.cloverPill svg {
+  width: 22px;
+  height: 22px;
+}
+.plantScreen .mainAction {
+  grid-area: main;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 68px;
+  padding: 8px 18px 8px 10px;
+  border: 0;
+  border-radius: 22px;
+  background: #3f7a4b;
+  box-shadow: var(--shadow);
+  color: #fff;
+  text-align: left;
+}
+.plantScreen .mainAction:hover {
+  background: #356a40;
+}
+/* The tool has its own controls. The space stays, so nothing jumps. */
+.plantScreen .mainAction[hidden] {
+  visibility: hidden;
+}
+.mainAction svg {
+  flex: none;
+  width: 50px;
+  height: 50px;
+  border-radius: 50%;
+}
+.mainAction span {
+  min-width: 0;
+}
+.mainAction small,
+.mainAction b {
+  display: block;
+  overflow-wrap: anywhere;
+}
+.mainAction small {
+  color: #fff;
+  font-size: 13px;
+  font-weight: 550;
+}
+.mainAction b {
+  font-size: 19px;
+  line-height: 1.2;
+}
+.plantScreen .goalBar {
+  grid-area: goal;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 5px 8px;
+  min-height: 44px;
+  padding: 8px 14px;
+  border: 1px solid #ffffff8c;
+  border-radius: 16px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+  color: #26231d;
+  text-align: left;
+}
+.goalBar > span:not(.pledgeTrack) {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 8px;
+}
+.goalBar b {
+  font-size: 14px;
+}
+.goalBar small {
+  font-size: 13px;
+  color: #55574f;
+}
+.goalBar .pledgeTrack {
+  grid-column: 1 / -1;
+}
+.homeNav {
+  grid-area: nav;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 6px;
+  border: 1px solid #ffffff8c;
+  border-radius: 22px;
+  background: var(--card);
+  box-shadow: var(--shadow);
+}
+.plantScreen .homeNav button {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 6px 4px;
+  border: 0;
+  border-radius: 16px;
+  background: transparent;
+  color: #1f201c;
+}
+.plantScreen .homeNav button:hover {
+  background: #ffffffb8;
+}
+.homeNav svg {
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+}
+.homeNav b {
+  font-size: 14px;
+}
+.homeNav .questCount {
+  position: absolute;
+  top: 2px;
+  left: calc(50% + 12px);
+}
+.sheetBody .questLink {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  margin: 0 0 12px;
+  padding: 8px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: linear-gradient(180deg, #f0c995, #e2b37a);
+  color: #3a2a14;
+}
+.questLink svg {
+  width: 26px;
+  height: 26px;
+}
+.questLink .questCount {
+  margin-left: auto;
+  font-size: 13px;
+}
+.toolRow {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 12px 0;
+}
+.sheetBody .toolRow button {
+  display: grid;
+  justify-items: center;
+  gap: 4px;
+  margin: 0;
+  padding: 10px 4px;
+  border-radius: 16px;
+}
+.toolRow svg {
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+}
+@media (min-width: 600px) and (max-height: 520px) {
+  .plantScreen .mainAction {
+    min-height: 56px;
+  }
+  .mainAction svg {
+    width: 40px;
+    height: 40px;
+  }
+  .homeNav svg {
+    width: 32px;
+    height: 32px;
+  }
 }

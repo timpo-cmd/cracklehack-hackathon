@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { test, expect, type Page } from "@playwright/test";
 
 const button = (p: Page, name: string) =>
@@ -6,6 +7,12 @@ const close = (p: Page) => button(p, "Close").click();
 
 async function pack(p: Page, name: string) {
   await button(p, "Backpack").click();
+  await button(p, name).click();
+}
+
+/** Every tool is in the care sheet, whatever the main button offers. */
+async function tool(p: Page, name: string) {
+  await button(p, "Care").click();
   await button(p, name).click();
 }
 
@@ -52,22 +59,11 @@ test("handheld layout, care actions and saved progression", async ({
   ).toHaveCount(20);
   await page.screenshot({ path: info.outputPath("nursery.png") });
   await plant(page, "Momo");
-  const actions = page.locator(".toyAction");
-  await expect(actions).toHaveText([
-    "Water",
-    "Nourish",
-    "Pet",
-    "Play",
-    "Backpack",
-    "Shop",
-  ]);
-  const first = await actions.nth(0).boundingBox(),
-    fourth = await actions.nth(3).boundingBox();
-  expect(fourth!.y + fourth!.height).toBeLessThanOrEqual(
-    page.viewportSize()!.height,
-  );
-  expect(first!.x).toBeCloseTo(fourth!.x);
-  expect(fourth!.y).toBeGreaterThan(first!.y);
+  const tabs = page.locator(".homeNav button b");
+  await expect(tabs).toHaveText(["Care", "Play", "Backpack"]);
+  await expect(page.locator(".mainAction")).toHaveCount(1);
+  const nav = await page.locator(".homeNav").boundingBox();
+  expect(nav!.y + nav!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth <= innerWidth,
@@ -80,7 +76,7 @@ test("handheld layout, care actions and saved progression", async ({
       () => JSON.parse(localStorage.getItem("rootkin:v1:normal")!).plant.environment,
     );
   const before = await env();
-  await button(page, "Water").click();
+  await tool(page, "Water");
   const pour = await button(page, "Hold to pour").boundingBox();
   await page.mouse.move(pour!.x + 20, pour!.y + 20);
   await page.mouse.down();
@@ -90,14 +86,14 @@ test("handheld layout, care actions and saved progression", async ({
   await page.reload();
   await expect(page.locator(".vitals")).toBeVisible();
   expect((await env()).soilMoisture).toBeGreaterThan(before.soilMoisture);
-  await button(page, "Nourish").click();
+  await tool(page, "Nourish");
   await button(page, "Hold to sprinkle").focus();
   await page.keyboard.down("Space");
   await page.waitForTimeout(1200);
   await page.keyboard.up("Space");
   await expect(page.getByRole("status")).not.toBeEmpty();
   expect((await env()).nutrients).toBeGreaterThan(before.nutrients);
-  await button(page, "Pet").click();
+  await tool(page, "Pet");
   await expect(button(page, "Hold to stroke")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(button(page, "Hold to stroke")).toBeHidden();
@@ -111,13 +107,14 @@ test("handheld layout, care actions and saved progression", async ({
   await button(page, "Record observation").click();
   await expect(button(page, "Recorded ✓")).toBeDisabled();
   await close(page);
-  await page.locator(".questTab").click();
+  await button(page, "Play").click();
+  await page.locator(".questLink").click();
   await expect(page.locator(".questProgress")).toContainText("1 / 3");
   await page.getByRole("button", { name: /^. ?Greet a garden visitor/ }).click();
   await tap(page, ".visitor > circle");
   await expect(page.locator(".visitorCard")).toContainText("New in your album!");
   await close(page);
-  await expect(page.locator(".questCount")).toHaveText("2/3");
+  await expect(page.locator(".homeNav .questCount")).toHaveText("2/3");
   await pack(page, "Settings");
   await page.getByLabel("Language").selectOption("de");
   await button(page, "Schliessen").click();
@@ -138,24 +135,28 @@ test("demo care, cosmetic rewards and personal save isolation", async ({
   await button(page, "Backpack").click();
   await page.getByLabel("Introduce issue").selectOption("aphids");
   await page.getByLabel("Stage preview").selectOption("4");
-  await button(page, "Care needs").click();
+  await close(page);
+  await expect(page.locator(".mainAction")).toContainText("Sol feels unwell");
+  await page.locator(".mainAction").click();
   await button(page, "Inspect plant").click();
   await button(page, "Check diagnosis").click();
   await button(page, "Gently rinse the leaves").click();
   await close(page);
   await button(page, "Backpack").click();
   await button(page, "+1 h").click();
-  await button(page, "Care needs").click();
+  await close(page);
+  await button(page, "Care").click();
   await expect(page.locator(".hint")).toContainText("recovered");
   await close(page);
   for (let day = 1; day < 7; day++) {
     await button(page, "Backpack").click();
     await button(page, "+1 day").click();
-    await button(page, "Care needs").click();
+    await close(page);
+    await button(page, "Care").click();
     await button(page, "Inspect plant").click();
     await close(page);
   }
-  await button(page, "Shop").click();
+  await pack(page, "Shop");
   await page.getByRole("button", { name: /Sage ceramic/ }).click();
   await button(page, "Equip").click();
   await expect(page.locator("dialog [role=status]")).toContainText(
@@ -266,8 +267,8 @@ test("a seed can be selected at launch and replanted only after confirmation", a
   await expect(
     page.getByRole("heading", { name: "Ginkgo", exact: true }),
   ).toBeVisible();
-  await expect(page.locator(".missionCard")).toContainText("0/4");
-  await page.locator(".missionCard").click();
+  await expect(page.locator(".goalBar")).toContainText("0/4");
+  await page.locator(".goalBar").click();
   await expect(page.getByRole("dialog")).toContainText("Ginkgo biloba");
   await close(page);
   await button(page, "Backpack").click();
@@ -305,7 +306,8 @@ test("the tutorial leads through the first day and the clover shop", async ({
   await page.goto("/");
   await plant(page, "Tilly", "Wollemi pine", true);
   await button(page, "Let's go").click();
-  await button(page, "Water").click();
+  await expect(page.locator(".mainAction")).toContainText("Tilly is thirsty");
+  await page.locator(".mainAction").click();
   await expect(page.getByText("Pour and stop in time")).toBeVisible();
   const hold = async (name: string, done: () => Promise<void>) => {
     const box = await button(page, name).boundingBox();
@@ -318,7 +320,7 @@ test("the tutorial leads through the first day and the clover shop", async ({
     expect(page.locator(".careGauge.good")).toBeVisible({ timeout: 15000 }),
   );
   await expect(page.getByText("Well done! Now some love")).toBeVisible({ timeout: 9000 });
-  await button(page, "Pet").click();
+  await page.locator(".mainAction").click();
   await hold("Hold to stroke", () =>
     expect(page.getByText("Great!")).toBeVisible({ timeout: 15000 }),
   );
@@ -333,7 +335,7 @@ test("the tutorial leads through the first day and the clover shop", async ({
   await expect(page.locator(".guide")).toHaveCount(0);
   await page.reload();
   await expect(page.locator(".visitor, .giftBox, .guide")).toHaveCount(0);
-  await page.locator(".streakCard").click();
+  await page.locator(".cloverPill").click();
   await button(page, "Buy: Growth tonic").click();
   await button(page, "Use: Growth tonic").click();
   await expect(button(page, "Use: Growth tonic")).toBeDisabled();
@@ -351,8 +353,71 @@ test("nothing on the table covers the menu at common window sizes", async ({
       : [[1024, 768], [1200, 900], [1280, 720], [1440, 900], [1920, 1080]];
   for (const [width, height] of sizes) {
     await page.setViewportSize({ width, height });
-    for (const name of ["Water", "Pet", "Play", "Backpack", "Shop"])
+    for (const name of ["Care", "Play", "Backpack"])
       await button(page, name).click({ trial: true, timeout: 4000 });
-    await page.locator(".questTab").click({ trial: true, timeout: 4000 });
+    for (const place of [".mainAction", ".goalBar", ".cloverPill"])
+      await page.locator(place).click({ trial: true, timeout: 4000 });
   }
+});
+
+test("the main button leads to the next useful step", async ({ page }) => {
+  await page.goto("/");
+  await plant(page, "Momo");
+  const main = page.locator(".mainAction");
+  const change = async (edit: string) => {
+    await page.evaluate((code) => {
+      const s = JSON.parse(localStorage.getItem("rootkin:v1:normal")!);
+      new Function("s", code)(s);
+      localStorage.setItem("rootkin:v1:normal", JSON.stringify(s));
+    }, edit);
+    await page.reload();
+  };
+  await change("s.plant.environment.soilMoisture = 10");
+  await expect(main).toContainText("Momo is thirsty");
+  await main.click();
+  await expect(button(page, "Hold to pour")).toBeVisible();
+  await expect(main).toBeHidden();
+  await button(page, "Done").click();
+  await expect(main).toBeVisible();
+});
+
+test.describe("on a German device", () => {
+  test.use({ locale: "de-CH" });
+  test("the game starts in German", async ({ page }) => {
+    await page.goto("/");
+    await expect(page.locator("html")).toHaveAttribute("lang", "de");
+    await button(page, "Meinen Samen einpflanzen").click();
+    await expect(page.locator(".homeNav button b")).toHaveText([
+      "Pflege",
+      "Spielen",
+      "Rucksack",
+    ]);
+  });
+});
+
+test("the rescue card shows the plant", async ({ page }) => {
+  await page.addInitScript(() =>
+    Object.defineProperty(navigator, "canShare", { value: undefined }),
+  );
+  await page.goto("/");
+  await plant(page, "Momo");
+  await page.locator(".goalBar").click();
+  const waiting = page.waitForEvent("download");
+  await button(page, "Create & share").click();
+  const file = await (await waiting).path();
+  const data = (await readFile(file)).toString("base64");
+  // The clay pot stands in the middle. Without pictures only the
+  // green background would be there.
+  const [red, , blue] = await page.evaluate(async (png) => {
+    const img = new Image();
+    img.src = "data:image/png;base64," + png;
+    await img.decode();
+    const c = document.createElement("canvas");
+    c.width = img.width;
+    c.height = img.height;
+    const pen = c.getContext("2d")!;
+    pen.drawImage(img, 0, 0);
+    return [...pen.getImageData(440, 740, 1, 1).data];
+  }, data);
+  expect(red - blue).toBeGreaterThan(40);
 });

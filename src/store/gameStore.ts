@@ -13,6 +13,7 @@ import {
   type Save,
   type Settings,
 } from "../persistence/schema";
+import { deviceLocale } from "../app/locale";
 const key = (m: Mode) => "rootkin:v1:" + m;
 type State = {
   mode: Mode;
@@ -24,7 +25,7 @@ let state: State = {
   mode: "normal",
   save: null,
   error: null,
-  settings: defaultPrefs(),
+  settings: { ...defaultPrefs(), locale: deviceLocale() },
 };
 const listeners = new Set<() => void>();
 function set(next: Partial<State>) {
