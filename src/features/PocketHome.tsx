@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { dispatch, changeMode, useGame } from "../store/gameStore";
+import { dispatch, changeMode, skipTime, useGame } from "../store/gameStore";
 import { level, type Action } from "../domain/engine";
 import {
   catalog,
@@ -13,6 +13,7 @@ import { useText } from "../app/shared";
 import { PocketIcon } from "./PocketArt";
 import PocketPlant, { plantTop } from "./PocketPlant";
 import CareTool, { type Tool } from "./CareTool";
+import { breeze } from "./LivingPlant";
 import Backdrop from "./Backdrop";
 import { useDaylight } from "../app/daylight";
 import GardenPairs from "./GardenPairs";
@@ -106,6 +107,7 @@ const tools = [
   ["Water", "water"],
   ["Nourish", "fertilize"],
   ["Pet", "brush"],
+  ["Mist", "mist"],
 ] as const;
 const tabs = [
   ["care", ["Care", "Pflege"], "Pet"],
@@ -327,8 +329,8 @@ export default function PocketHome() {
     herbarium: p(["Herbarium", "Herbarium"]),
     map: p(["World map", "Weltkarte"]),
     badges: p(["Badges", "Abzeichen"]),
-    gift: p(["Daily gift", "Tagesgeschenk"]),
-    visitors: p(["Garden visitors", "Gartenbesucher"]),
+    gift: p(["Daily gift", "Geschenk"]),
+    visitors: p(["Garden visitors", "Besucher"]),
     guest: p(["A visitor!", "Besuch!"]),
     threat: threat ? p(threat.threat.title) : p(["Threat", "Bedrohung"]),
   };
@@ -365,7 +367,8 @@ export default function PocketHome() {
                 </h1>
                 {plant && (
                   <p>
-                    {p(catalog[plant.speciesId].name)} ·{" "}
+                    {title !== p(catalog[plant.speciesId].name) &&
+                      p(catalog[plant.speciesId].name) + " · "}
                     {p(stages[currentStage])}
                   </p>
                 )}
@@ -382,27 +385,45 @@ export default function PocketHome() {
                   <Clovers n={save.progression.adventure.clovers} />
                 </button>
               )}
+              {mode === "demo" && !tool && (
+                <button
+                  className="demoPill"
+                  aria-label={"Demo: +" + t("1 day")}
+                  onClick={() => skipTime(24)}
+                >
+                  <small>Demo</small>
+                  <b>+{t("1 day")}</b>
+                </button>
+              )}
               <div className="vitals">
                 {(
                   [
                     [
                       "drop",
-                      "Water",
+                      p(["Water", "Wasser"]),
                       plant?.environment.soilMoisture ?? catalog.basil.m,
                     ],
                     [
                       "sun",
-                      "Sun",
+                      t("Sun"),
                       plant?.environment.lightDose ?? catalog.basil.l,
                     ],
-                    ["heart", "Love", plant?.bond ?? 10],
+                    ["heart", t("Love"), plant?.bond ?? 10],
                   ] as const
                 ).map(([icon, label, value]) => (
-                  <button key={icon} onClick={() => setSheet("care")}>
+                  <button
+                    key={icon}
+                    className={icon}
+                    aria-label={label + ": " + Math.round(value) + "%"}
+                    title={label}
+                    onClick={() => setSheet("care")}
+                  >
                     <PocketIcon name={icon} />
                     <span>
-                      <b>{t(label)}</b>
-                      <small>({Math.round(value)}%)</small>
+                      <b>{Math.round(value)}%</b>
+                      <i className="vitalBar">
+                        <i style={{ width: value + "%" }} />
+                      </i>
                     </span>
                   </button>
                 ))}
@@ -413,7 +434,12 @@ export default function PocketHome() {
                   save ? t("Show affection") : t("Care for your own plant")
                 }
                 disabled={!!tool}
-                onClick={() => perform({ type: "affection" })}
+                onClick={(e) => {
+                  const r = e.currentTarget.getBoundingClientRect();
+                  // The keyboard has no side.
+                  breeze.side = e.detail ? Math.sign(e.clientX - r.left - r.width / 2) : 0;
+                  perform({ type: "affection" });
+                }}
               >
                 <PocketPlant
                   name={title}
@@ -712,7 +738,6 @@ export default function PocketHome() {
             )}
             {sheet === "care" && save && (
               <>
-                <p>{respond(save).text}</p>
                 <div className="toolRow">
                   {tools.map(([label, id]) => (
                     <button key={id} onClick={() => take(id)}>
@@ -721,7 +746,7 @@ export default function PocketHome() {
                     </button>
                   ))}
                 </div>
-                <Garden onTool={take} />
+                <Garden />
               </>
             )}
             {sheet === "quests" && <QuestSheet onGo={go} />}
@@ -736,10 +761,6 @@ export default function PocketHome() {
                       {t("Level")} {lv.n} · {lv.xp}/{lv.need} XP · {days}{" "}
                       {days === 1 ? t("Day") : t("Days")}{" "}
                       {p(["in a row", "in Folge"])}
-                    </p>
-                    <p>
-                      {t("Your items")} ·{" "}
-                      {save.progression.unlockedCosmetics.map(w).join(", ")}
                     </p>
                   </div>
                 )}

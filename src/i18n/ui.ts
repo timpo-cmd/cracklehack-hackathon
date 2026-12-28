@@ -67,6 +67,7 @@ export const german = {
   "Choose one plant": "Wähle eine Pflanze",
   "Care needs": "Pflegebedarf",
   Water: "Giessen",
+  Mist: "Sprühen",
   Pet: "Streicheln",
   "Needs care": "Braucht Pflege",
   "A little thirsty": "Ein wenig durstig",

@@ -4,6 +4,7 @@ const discs = {
   Water: "#a9d3ea",
   Nourish: "#a3b978",
   Pet: "#dd7f88",
+  Mist: "#b9d8d2",
   Play: "#ead78f",
   Backpack: "#ecd592",
   Shop: "#a3b978",
@@ -13,6 +14,13 @@ const drawn = {
     <>
       <path d="M24 26H42V43Q42 46 39 46H27Q24 46 24 43Z" fill="#d3e9f4" />
       <path d="M24 39L13 27M10 29L16 23M42 29Q51 28 50 36Q49 42 42 41M26 26Q33 18 40 26" fill="none" />
+    </>
+  ),
+  Mist: (
+    <>
+      <path d="M29 28H43V46Q43 49 40 49H32Q29 49 29 46Z" fill="#d3e9f4" />
+      <path d="M33 28V22H39V28M39 22H29L27 18H40Q45 18 45 24M29 22L31 27" fill="none" />
+      <path d="M21 16L17 14M21 20H16M21 24L17 26" fill="none" />
     </>
   ),
   Nourish: (

@@ -104,7 +104,8 @@ export function Lab() {
 }
 export function Journal() {
   const { save: s } = useGame(),
-    { t, p, w, lang } = useText();
+    { t, p, w, lang } = useText(),
+    [allSpecies, setAllSpecies] = useState(false);
   return (
     <>
       <h1>{w("journal")}</h1>
@@ -159,7 +160,7 @@ export function Journal() {
       )}
       <h2>Plantpedia</h2>
       <div className="careGrid">
-        {[...new Set([...(s ? [s.plant.speciesId] : []), ...rescueIds])].map((id) => (
+        {(allSpecies || !s ? [...new Set([...(s ? [s.plant.speciesId] : []), ...rescueIds])] : [s.plant.speciesId]).map((id) => (
           <article className="panel" key={id}>
             <Icon id="book" />
             <h3>{p(catalog[id].name)}</h3>
@@ -176,12 +177,11 @@ export function Journal() {
           </article>
         ))}
       </div>
-      <p>
-        {t(
-          "Game stages compress real growth. Annuals remain lifelong virtual companions.",
-        )}
-      </p>
-      <Lab />
+      {s && (
+        <button aria-expanded={allSpecies} onClick={() => setAllSpecies(!allSpecies)}>
+          {allSpecies ? p(["Show fewer", "Weniger zeigen"]) : p(["Show all species", "Alle Arten zeigen"])}
+        </button>
+      )}
       {s && (
         <section className="panel">
           <h3>{t("Field notes")}</h3>
@@ -300,10 +300,6 @@ export function Impact() {
   const progress = s ? missionProgress(s) : null;
   return (
     <>
-      <div className="eyebrow ink">
-        <Icon id="sprout" />
-        {t("Your rescue mission")}
-      </div>
       <h1>Real Roots</h1>
       {s && info && (
         <section className="missionHero panel">
@@ -326,24 +322,21 @@ export function Impact() {
           </div>
         </section>
       )}
-      <div className="careGrid">
+      <div className="impactRow">
         {[
           [
             s?.impact.length ?? 0,
             t("Planting pledges"),
-            t("Earned by caring. Each pledge reserves one real plant of your species."),
           ],
-          [0, t("Funded plantings"), t("A partner project has paid for the plant.")],
+          [0, t("Funded plantings")],
           [
             0,
             t("Planted & confirmed"),
-            t("A botanical garden or conservation project confirms the planting with a report."),
           ],
-        ].map(([n, title, text]) => (
+        ].map(([n, title]) => (
           <section className="panel" key={title}>
             <div className="bigNumber">{n}</div>
             <h3>{title}</h3>
-            <p>{text}</p>
           </section>
         ))}
       </div>

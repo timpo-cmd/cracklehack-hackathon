@@ -421,3 +421,60 @@ test("the rescue card shows the plant", async ({ page }) => {
   }, data);
   expect(red - blue).toBeGreaterThan(40);
 });
+
+test("the plant gives way to the brush at every size", async ({ page }) => {
+  // The drawing gets the push of the brush as the last two numbers of "hand".
+  await page.addInitScript(() => {
+    const seen = ((window as unknown as { pushes: number[] }).pushes = []) as number[];
+    const send = WebGLRenderingContext.prototype.uniform4f;
+    WebGLRenderingContext.prototype.uniform4f = function (at, x, y, z, w) {
+      seen.push(Math.hypot(z, w));
+      send.call(this, at, x, y, z, w);
+    };
+  });
+  await page.goto("/");
+  await plant(page, "Momo");
+  for (const growth of [2, 45, 100]) {
+    await page.evaluate((g) => {
+      const s = JSON.parse(localStorage.getItem("rootkin:v1:normal")!);
+      s.plant.growth = g;
+      localStorage.setItem("rootkin:v1:normal", JSON.stringify(s));
+    }, growth);
+    await page.reload();
+    await tool(page, "Pet");
+    const hold = await button(page, "Hold to stroke").boundingBox();
+    // The controls stay in view, however tall the plant is.
+    expect(hold!.y + hold!.height).toBeLessThanOrEqual(page.viewportSize()!.height);
+    await page.mouse.move(hold!.x + 20, hold!.y + 20);
+    await page.mouse.down();
+    const strongest = () =>
+      page.evaluate(() => Math.max(...(window as unknown as { pushes: number[] }).pushes.slice(-60)));
+    await expect.poll(strongest, { timeout: 8000 }).toBeGreaterThan(growth < 5 ? 4 : 9);
+    await page.mouse.up();
+    // Released leaves swing out and come to rest.
+    await expect.poll(
+      () => page.evaluate(() => Math.max(...(window as unknown as { pushes: number[] }).pushes.slice(-5))),
+      { timeout: 8000 },
+    ).toBeLessThan(0.5);
+  }
+});
+
+test("the demo link opens a nearly grown plant and spares the own one", async ({ page }) => {
+  await page.goto("/");
+  await plant(page, "Fern");
+  const own = await page.evaluate(() => localStorage.getItem("rootkin:v1:normal"));
+  await page.goto("/?demo");
+  await expect(page.getByRole("heading", { name: "Momo", exact: true })).toBeVisible();
+  expect(new URL(page.url()).search).toBe("");
+  await expect(page.locator(".plantHeading p")).toContainText("Maturing");
+  await button(page, "Demo: +1 day").click();
+  await expect(page.locator(".plantHeading p")).toContainText("Mature");
+  await page.reload();
+  await expect(page.locator(".plantHeading p")).toContainText("Mature");
+  // The first care of the grown plant earns its pledge.
+  await button(page, "Care").click();
+  await button(page, "Inspect plant").click();
+  await close(page);
+  await expect(page.locator(".goalBar")).toContainText("1/4");
+  expect(await page.evaluate(() => localStorage.getItem("rootkin:v1:normal"))).toBe(own);
+});

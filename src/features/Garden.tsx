@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useState, type ReactNode } from "react";
 import { useGame, dispatch, skipTime } from "../store/gameStore";
 import {
   catalog,
@@ -9,7 +9,6 @@ import {
 } from "../domain/catalog";
 import Icon from "../app/Icon";
 import { useText } from "../app/shared";
-import type { Tool } from "./CareTool";
 export function DemoTools({
   preview,
   onPreview,
@@ -60,7 +59,7 @@ export function DemoTools({
     </details>
   );
 }
-export default function Garden({ onTool }: { onTool: (tool: Tool) => void }) {
+export default function Garden() {
   const s = useGame().save!,
     { t, p, w } = useText();
   const plant = s.plant,
@@ -90,128 +89,102 @@ export default function Garden({ onTool }: { onTool: (tool: Tool) => void }) {
             : ""}
         </p>
         <div className="careGrid">
-          {[
-            {
-              n: t("Soil moisture"),
-              v: e.soilMoisture,
-              goal: a.m,
-              unit: "%",
-              controls: (
-                <button onClick={() => onTool("water")}>
-                  {p(["Take the watering can", "Giesskanne nehmen"])}
-                </button>
-              ),
-            },
-            {
-              n: t("Light dose"),
-              v: e.lightDose,
-              goal: a.l,
-              unit: "%",
-              controls: (
-                <select
-                  aria-label={t("Light setting")}
-                  value={e.lightSetting}
-                  onChange={(ev) =>
-                    act({
-                      type: "light",
-                      value: ev.target.value as typeof e.lightSetting,
-                    })
-                  }
-                >
-                  {["shade", "indirect", "bright"].map((k, i) => (
-                    <option value={k} key={k}>
-                      {[t("Shade"), t("Indirect"), t("Bright")][i]}
-                    </option>
-                  ))}
-                </select>
-              ),
-            },
-            {
-              n: t("Nutrients"),
-              v: e.nutrients,
-              goal: 65,
-              unit: "%",
-              controls: (
-                <button onClick={() => onTool("fertilize")}>
-                  {p(["Take the fertiliser", "Dünger nehmen"])}
-                </button>
-              ),
-            },
-            {
-              n: t("Temperature"),
-              v: e.temperatureC,
-              goal: a.t,
-              unit: "°C",
-              controls: (
-                <>
-                  <input
-                    aria-label={t("Temperature")}
-                    type="range"
-                    min="5"
-                    max="38"
-                    value={temp}
-                    onChange={(e) => setTemp(+e.target.value)}
-                  />
-                  <button
-                    onClick={() => act({ type: "temperature", value: temp })}
-                  >
-                    {temp} °C ✓
+          {(
+            [
+              { n: t("Soil moisture"), v: e.soilMoisture, goal: a.m },
+              { n: t("Nutrients"), v: e.nutrients, goal: 65 },
+              {
+                n: t("Light dose"),
+                v: e.lightDose,
+                goal: a.l,
+                controls: (
+                  <div className="lightPick" role="group" aria-label={t("Light setting")}>
+                    {(["shade", "indirect", "bright"] as const).map((k, i) => (
+                      <button
+                        key={k}
+                        aria-pressed={e.lightSetting === k}
+                        onClick={() => act({ type: "light", value: k })}
+                      >
+                        {[t("Shade"), t("Indirect"), t("Bright")][i]}
+                      </button>
+                    ))}
+                  </div>
+                ),
+              },
+              {
+                n: t("Humidity"),
+                v: e.humidityPercent,
+                goal: a.h,
+                controls: (
+                  <>
+                    <input
+                      aria-label={t("Humidity")}
+                      type="range"
+                      min="0"
+                      max="100"
+                      value={humid}
+                      onChange={(e) => setHumid(+e.target.value)}
+                    />
+                    <button onClick={() => act({ type: "humidity", value: humid })}>
+                      {humid}% ✓
+                    </button>
+                  </>
+                ),
+              },
+              {
+                n: t("Temperature"),
+                v: e.temperatureC,
+                goal: a.t,
+                unit: " °C",
+                max: 38,
+                controls: (
+                  <>
+                    <input
+                      aria-label={t("Temperature")}
+                      type="range"
+                      min="5"
+                      max="38"
+                      value={temp}
+                      onChange={(e) => setTemp(+e.target.value)}
+                    />
+                    <button onClick={() => act({ type: "temperature", value: temp })}>
+                      {temp} °C ✓
+                    </button>
+                  </>
+                ),
+              },
+              {
+                n: t("Plant health"),
+                v: plant.health,
+                controls: (
+                  <button onClick={() => act({ type: "inspect" })}>
+                    {t("Inspect plant")}
                   </button>
-                </>
-              ),
-            },
-            {
-              n: t("Humidity"),
-              v: e.humidityPercent,
-              goal: a.h,
-              unit: "%",
-              controls: (
-                <>
-                  <input
-                    aria-label={t("Humidity")}
-                    type="range"
-                    min="0"
-                    max="100"
-                    value={humid}
-                    onChange={(e) => setHumid(+e.target.value)}
-                  />
-                  <button
-                    onClick={() => act({ type: "humidity", value: humid })}
-                  >
-                    {humid}% ✓
-                  </button>
-                  <button onClick={() => onTool("mist")}>
-                    {p(["Take the mister", "Sprühflasche nehmen"])}
-                  </button>
-                </>
-              ),
-            },
-            {
-              n: t("Plant health"),
-              v: plant.health,
-              goal: 100,
-              unit: "%",
-              controls: (
-                <button onClick={() => act({ type: "inspect" })}>
-                  {t("Inspect plant")}
-                </button>
-              ),
-            },
-          ].map((d) => (
-            <div className="panel" key={d.n}>
+                ),
+              },
+            ] as { n: string; v: number; goal?: number; unit?: string; max?: number; controls?: ReactNode }[]
+          ).map(({ n, v, goal, unit = "%", max = 100, controls }) => (
+            <div className="panel need" key={n}>
               <div className="between">
-                <h3>{d.n}</h3>
+                <h3>{n}</h3>
                 <b>
-                  {Math.round(d.v)}
-                  {d.unit}
+                  {Math.round(v)}
+                  {unit}
                 </b>
               </div>
-              <progress max={d.unit === "°C" ? 38 : 100} value={d.v} />
-              <small>
-                {t("Game target")} {d.goal}
-                {d.unit}
-              </small>
-              <div className="row">{d.controls}</div>
+              <span
+                className="needBar"
+                role="meter"
+                aria-label={n}
+                aria-valuemin={0}
+                aria-valuemax={max}
+                aria-valuenow={Math.round(v)}
+                title={goal === undefined ? undefined : t("Game target") + " " + goal + unit}
+              >
+                <i style={{ width: (v / max) * 100 + "%" }} />
+                {goal !== undefined && <em style={{ left: (goal / max) * 100 + "%" }} />}
+              </span>
+              {controls && <div className="row">{controls}</div>}
             </div>
           ))}
         </div>

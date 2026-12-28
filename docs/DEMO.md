@@ -1,20 +1,24 @@
 # Vorführung in 2:30 Minuten
 
-Für die Vorführung **Demo mode** öffnen. Das helle Bedienfeld oberhalb der Pflanze und die Beschriftung **Demo greenhouse** kennzeichnen die manuelle Uhr. Wer die Auswahl zweimal vorführen möchte, kann unter Settings ausschliesslich das Demogewächshaus zurücksetzen. Ein vorbereiteter Demo-Spielstand lässt sich lokal exportieren und wieder importieren.
+**Vorbereiten:** Zwei Tabs in einem privaten Fenster öffnen.
 
-| Zeit | Aktionen und Sprechpunkte |
-| --- | --- |
-| 0:00–0:20 | Das Samenregal zeigen. „What if caring for one tiny virtual plant could help us reconnect with nature?“ Die drei Arten anklicken. Das grosse Modell, die Merkmale und die Quelle wechseln mit. |
-| 0:20–0:45 | Sweet basil wählen, „Momo“ eintragen und mit **Plant my seed** bestätigen. Erstes kleines Giessen. Auf den Topf tippen. Die Begrüssung kommt von einem lokalen regelbasierten Charakter. |
-| 0:45–1:15 | Im Präsentationsfeld **Introduce issue → Aphids** setzen, solange kein natürlicher Befall aktiv ist. **+1 day** zeigt tatsächliches simuliertes Wachstum. Die **Stage preview** zeigt auf Wunsch die späteren Meshes. Auf **Live** zurückschalten. Die Wasseranzeige prüfen. |
-| 1:15–1:50 | **Inspect plant** öffnen. Die eingerollten Blätter und Tierchen lesen. **Aphids → Check diagnosis → Gently rinse the leaves**. Ein Klick auf **+1 h** schliesst die Genesung ab. |
-| 1:50–2:10 | Im Journal einen Pflanzenfakt aufzeichnen. Im Field lab die Feuchte der beiden Versuche ändern und das Ergebnis notieren. Im Dekoschrank Salbeikeramik als Vorschau zeigen oder nach Freischaltung ausrüsten. |
-| 2:10–2:30 | In **Real Roots** virtuelle Samen, Finanzierung und bestätigte Massnahmen zeigen. „Real-world planting requires a funded and verified partner project.“ **Exit demo** kehrt zum persönlichen Gewächshaus zurück. |
+1. Startseite: https://timpo-cmd.github.io/cracklehack-hackathon/
+2. Demo: https://timpo-cmd.github.io/cracklehack-hackathon/?demo
 
-## Vorbereiteter Meilenstein
+Der Demo-Link öffnet jedes Mal frisch eine fast ausgewachsene Wollemie namens Momo. Eine frühere Demo-Pflanze wird dabei ersetzt, der persönliche Spielstand bleibt unberührt. Der violette Knopf **Demo +1 Tag** stellt die Uhr vor.
 
-Für einen Live-Wechsel zum freigeschalteten Topf und einen sichtbaren Impact-Samen eine zweite Demo-Datei vorbereiten. Im Demospiel sieben verschiedene Spieltage jeweils die Pflanze untersuchen. Zwischen den Besuchen mit **+1 day** weiterschalten. Die Tagesaufgaben ergeben mindestens 105 XP, die Salbeikeramik ist freigeschaltet und sieben Pflegetage ergeben einen virtuellen Samen. Datei in Settings als JSON exportieren. Beim späteren Import **Demo mode** auswählen und das Ersetzen bestätigen.
+| Zeit | Zeigen | Sagen |
+| --- | --- | --- |
+| 0:00–0:25 | Tab 1: durch die Samen scrollen, zwei oder drei Arten antippen | „20 echte Pflanzenarten, alle bedroht. Du wählst eine und ziehst sie gross.“ |
+| 0:25–0:55 | Tab 2: **Giessen**, Knopf halten, im grünen Bereich loslassen, mit ✓ weglegen | „Momo hat Durst. Zu viel ist auch nicht gut.“ |
+| 0:55–1:15 | **Pflege → Streicheln**, mit dem Pinsel über die Blätter fahren, mit ✓ weglegen | „Sie reagiert auf jede Berührung.“ |
+| 1:15–1:35 | **Demo +1 Tag** | „Ein Tag später ist sie ausgewachsen.“ |
+| 1:35–2:00 | **Pflege → Pflanze untersuchen**, schliessen. Die Anzeige springt auf 1/4 Pflanzzusagen. | „Gute Pflege verdient eine Zusage für eine echte Pflanze.“ |
+| 2:00–2:20 | Auf die Pflanzzusagen tippen: **Real Roots** | „Verdient, finanziert, gepflanzt. Noch haben wir keinen Partner, darum stehen die letzten beiden auf null.“ |
+| 2:20–2:30 | **Rucksack → Weltkarte** | „Hier leben alle 20 Arten. Welche rettest du?“ |
 
-## Präsentationstext
+## Falls Zeit bleibt
 
-Rootkin is a time-based plant companion game. Choose one real species, give your seed a name and learn its needs through short visits. Original 3D characters react to care, light, seasons and recovery. A separate presentation greenhouse lets visitors explore growth in minutes. Real Roots records virtual milestones and explains the evidence that a future restoration project would need. The prototype has funded zero projects and confirmed zero planting actions.
+- **Spielen:** Gartenpaare oder Schädlingsabwehr.
+- **Rucksack → Laden:** Töpfe bis zum Sternenlicht-Topf, der nachts leuchtet.
+- **Rucksack** im Demomodus, ganz unten: Befall auslösen oder Wachstumsstufen ansehen.

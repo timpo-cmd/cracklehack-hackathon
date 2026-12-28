@@ -1,5 +1,5 @@
 import { asset } from "../app/asset";
-import { useId } from "react";
+import { useEffect, useId, useRef } from "react";
 import { catalog, type Species } from "../domain/catalog";
 import { phases, type Phase } from "../app/daylight";
 import LivingPlant from "./LivingPlant";
@@ -35,10 +35,13 @@ const stiff: Record<string, number> = {
   flytrap: 0.7,
   chives: 1.3,
 };
+/** Height above the soil in drawing units. */
+export function plantTall(species: Species, stage: number) {
+  return stage ? (heights[catalog[species].form ?? species] ?? 200) * grow[stage] : 58;
+}
 export function plantTop(species: Species, stage: number) {
   if (stage === 0) return 150;
-  const height = heights[catalog[species].form ?? species] ?? 200;
-  return Math.min(118, SOIL - height * grow[stage] - 14);
+  return Math.min(118, SOIL - plantTall(species, stage) - 14);
 }
 
 // How far each unit of height throws its shadow across the table.
@@ -109,6 +112,30 @@ export default function PocketPlant({
   const cast = reach(phase);
   const plant = asset(`studio/${species}-${growth}.webp`);
   const candle = phase === "night" || phase === "dusk";
+  const stageRef = useRef<HTMLDivElement>(null),
+    before = useRef(plant);
+  // A new stage or species springs up from the soil.
+  useEffect(() => {
+    if (before.current === plant) return;
+    before.current = plant;
+    if (
+      !alive ||
+      document.body.classList.contains("still") ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    )
+      return;
+    stageRef.current?.querySelectorAll(".sprouts, .livingPlant").forEach((el) =>
+      el.animate(
+        [
+          { transform: "scale(.8, .55)" },
+          { transform: "scale(.97, 1.07)", offset: 0.45 },
+          { transform: "scale(1.02, .98)", offset: 0.72 },
+          { transform: "none" },
+        ],
+        { duration: 760, easing: "ease-out" },
+      ),
+    );
+  }, [plant, alive]);
   const plantBox = { x: 40, y: -20, width: 240, height: 280 };
   const wet = Math.max(0, Math.min(1, (moisture - 25) / 60));
   const drawing = (
@@ -197,6 +224,7 @@ export default function PocketPlant({
         opacity=".5"
         filter={`url(#${id}soft)`}
       />
+      <g className="sprouts">
       <g key={reaction} className={reaction ? "plantBounce" : undefined}>
         <g className="plantSway">
           <image href={plant} {...plantBox} />
@@ -207,10 +235,11 @@ export default function PocketPlant({
           )}
         </g>
       </g>
+      </g>
     </svg>
   );
   return (
-    <div className="plantStage">
+    <div className="plantStage" ref={stageRef}>
       {drawing}
       {/* The night glaze shines after dark, above the dimmed drawing. */}
       {candle && pot === "starlight" && (
@@ -222,6 +251,7 @@ export default function PocketPlant({
         <LivingPlant
           src={plant}
           top={top}
+          tall={plantTall(species, growth)}
           reaction={reaction}
           droop={mood === "thirsty" || mood === "unwell"}
           candle={candle}

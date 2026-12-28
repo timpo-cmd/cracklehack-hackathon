@@ -178,6 +178,29 @@ export function exportFile() {
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+/** A greenhouse one good day away from a grown plant, for visitors in a hurry. */
+export function demoPlant(settings: Settings, now: number) {
+  const s = createPlant("wollemia", "Momo", now, 7, "demo", settings, "demo-link");
+  s.plant.growth = 95;
+  s.plant.bond = 60;
+  return s;
+}
+// "?demo" opens that greenhouse afresh. The personal one is never touched.
+function fromLink() {
+  const url = new URL(location.href);
+  if (!url.searchParams.has("demo")) return false;
+  url.searchParams.delete("demo");
+  // A reload keeps what was played.
+  history.replaceState(null, "", url);
+  try {
+    sessionStorage.setItem("rootkin:mode", "demo");
+    localStorage.setItem(key("demo"), JSON.stringify(demoPlant(state.settings, Date.now())));
+  } catch {
+    /* Without storage the normal start screen appears. */
+  }
+  return true;
+}
+fromLink();
 let initial: Mode = "normal";
 try {
   if (sessionStorage.getItem("rootkin:mode") === "demo") initial = "demo";

@@ -1,12 +1,14 @@
 # Rootkin
 
+**▶ [Jetzt spielen](https://timpo-cmd.github.io/cracklehack-hackathon/)** · **[Demo für Eilige](https://timpo-cmd.github.io/cracklehack-hackathon/?demo)** (fast ausgewachsene Pflanze, eigener Spielstand bleibt unberührt)
+
 Ein lokales Pflanzen-Begleiterspiel für CrackleHacks 2026. Beim Start wählst du eine von **20 echten, vom Aussterben bedrohten Pflanzenarten** der IUCN-Roten-Liste, zum Beispiel Wollemie, Drachenblutbaum, Venusfliegenfalle oder Woods Palmfarn. Du gibst ihr einen Namen und begleitest sie vom Samen bis zur ausgewachsenen Pflanze. Jeder Pflege-Meilenstein (7 Pflegetage, Stufe 5, ausgewachsen, 30 Pflegetage) bringt eine **Pflanzzusage** für ein echtes Exemplar deiner Art. Unter **Real Roots** siehst du, wie aus einer Zusage eine echte Pflanzung werden soll: verdient → von einem Partner finanziert → gepflanzt und bestätigt. Solange kein Schutzpartner angebunden ist, bleiben finanzierte und bestätigte Pflanzungen bei null. Das Spiel startet in der Sprache des Geräts (Deutsch oder Englisch). Mit einem bestehenden Spielstand erreichst du die Auswahl über **Backpack → Choose a new seed**. Über **Backpack → Settings → Language** wechselst du die Sprache.
 
 ![Samenauswahl im Gewächshaus](docs/screenshots/desktop-nursery.png)
 
 ## Spielfunktionen
 
-- **20 bedrohte Arten** mit naturgetreuen Illustrationen und einer Landschaft aus ihrer Heimat im Hintergrund. Jede Art hat einen eigenen Keimling und verändert beim Wachsen ihre Gestalt. Stamm, Zweige und Blätter bewegen sich im Wind, bei Durst hängen sie. Giessen verdunkelt die Erde.
+- **20 bedrohte Arten** mit naturgetreuen Illustrationen und einer Landschaft aus ihrer Heimat im Hintergrund. Jede Art hat einen eigenen Keimling und verändert beim Wachsen ihre Gestalt. Stamm, Zweige und Blätter bewegen sich im Wind, bei Durst hängen sie. Giessen verdunkelt die Erde, Pinsel und Sprühnebel bewegen die Blätter.
 - **Echte Werkzeuge:** Giesskanne, Düngerschaufel, Pinsel und Sprühflasche führst du selbst. Wer im grünen Bereich stoppt, bekommt Extra-XP.
 - **Acht Töpfe:** vom Tontopf mit Schnur bis zum Sternenlicht-Topf, der nachts leuchtet. Jedes Level von 2 bis 8 schaltet etwas Neues frei.
 - **Tutorial:** Ein kurzer Rundgang zum Mitmachen beim ersten Start. Unter Einstellungen jederzeit wiederholbar.

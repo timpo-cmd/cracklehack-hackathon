@@ -27,7 +27,7 @@ export const kits: Record<Tool, Kit> = {
     size: 0.92,
     tilt: -50,
     verb: ["Hold to pour", "Halten zum Giessen"],
-    hint: ["Hold the can over the pot. Stop in the green.", "Kanne über den Topf. Im Grünen stoppen."],
+    hint: ["Stop in the green", "Im Grünen stoppen"],
     gauge: ["Soil moisture", "Bodenfeuchte"],
   },
   fertilize: {
@@ -36,7 +36,7 @@ export const kits: Record<Tool, Kit> = {
     size: 0.9,
     tilt: -34,
     verb: ["Hold to sprinkle", "Halten zum Streuen"],
-    hint: ["Sprinkle the grains onto the soil. Stop in the green.", "Körner streuen. Im Grünen stoppen."],
+    hint: ["Stop in the green", "Im Grünen stoppen"],
     gauge: ["Nutrients", "Nährstoffe"],
   },
   brush: {
@@ -45,7 +45,7 @@ export const kits: Record<Tool, Kit> = {
     size: 0.9,
     tilt: 0,
     verb: ["Hold to stroke", "Halten zum Streicheln"],
-    hint: ["Stroke the leaves gently, back and forth.", "Streiche sanft über die Blätter, hin und her."],
+    hint: ["Back and forth over the leaves", "Hin und her über die Blätter"],
     gauge: ["Leaf care", "Blattpflege"],
   },
   mist: {
@@ -54,7 +54,7 @@ export const kits: Record<Tool, Kit> = {
     size: 0.88,
     tilt: -6,
     verb: ["Spray", "Sprühen"],
-    hint: ["Spray the leaves. Stop in the green.", "Blätter besprühen. Im Grünen stoppen."],
+    hint: ["Stop in the green", "Im Grünen stoppen"],
     gauge: ["Humidity", "Luftfeuchtigkeit"],
   },
 };
@@ -69,7 +69,7 @@ type Bit = {
   vy: number;
   z: number;
   age: number;
-  kind: "drop" | "grain" | "fog" | "ring" | "dust";
+  kind: "drop" | "grain" | "fog" | "ring" | "dust" | "heart";
   life: number;
   r: number;
   hue: number;
@@ -169,7 +169,7 @@ export default function CareTool(props: Props) {
       document.removeEventListener("visibilitychange", hide);
       sim.hush?.();
       sim.hush = null;
-      breeze.dx = breeze.dy = 0;
+      breeze.touch = breeze.vx = breeze.vy = 0;
       settle.current();
       live.current.onLive(null);
     };
@@ -264,6 +264,7 @@ export default function CareTool(props: Props) {
           sim.puff = 0.55;
           active = true;
           if (live.current.sound) rustle("mist");
+          if (sim.x > 160 && sim.y > live.current.top - 25) breeze.push = -0.35;
           for (let i = 0; i < 70; i++) {
             const a = (Math.random() - 0.5) * 0.75,
               v = 90 + Math.random() * 190;
@@ -278,15 +279,23 @@ export default function CareTool(props: Props) {
           dy = sim.y - oy0,
           way = Math.hypot(dx, dy),
           over = Math.abs(sim.x - 160) < 100 && sim.y < SOIL.y && sim.y > live.current.top - 10;
-        const push = wants && over ? Math.min(12, (way / Math.max(dt, 0.004)) * 0.05) / (way || 1) : 0;
+        const now = Math.min(1, dt * 22),
+          rate = Math.max(dt, 0.004);
         breeze.x = sim.x;
         breeze.y = sim.y;
-        breeze.dx += (dx * push - breeze.dx) * Math.min(1, dt * 14);
-        breeze.dy += (dy * push * 0.6 - breeze.dy) * Math.min(1, dt * 14);
+        breeze.vx += (dx / rate - breeze.vx) * now;
+        breeze.vy += (dy / rate - breeze.vy) * now;
+        // Passing over the leaves already moves them; pressing moves them fully.
+        breeze.touch = over ? (wants ? 1 : 0.55) : 0;
         if (wants && over && way > 0.15) {
           active = true;
           sim.gained += way * 0.2;
           if (Math.random() < way * 0.12) add({ kind: "dust", x: sim.x + (Math.random() - 0.5) * 16, y: sim.y + (Math.random() - 0.5) * 16, vx: dx * 9 + (Math.random() - 0.5) * 12, vy: -9 - Math.random() * 10, r: 0.5 + Math.random() * 0.7, life: 1.3 });
+          sim.due += way;
+          if (sim.due > 70) {
+            sim.due = 0;
+            add({ kind: "heart", x: sim.x - 6 + Math.random() * 12, y: sim.y - 8, vx: (Math.random() - 0.5) * 14, vy: -26 - Math.random() * 10, r: 3 + Math.random() * 1.6, life: 1.2 });
+          }
           if (sim.gained >= 100) {
             sim.gained = 0;
             live.current.onCare({ type: "affection", brushed: true });
@@ -414,6 +423,14 @@ export default function CareTool(props: Props) {
           pen.beginPath();
           pen.ellipse(b.x, b.y, b.r * (1.2 - fade), b.r * 0.34 * (1.2 - fade), 0, 0, 7);
           pen.stroke();
+        } else if (b.kind === "heart") {
+          const r = b.r * Math.min(1, b.age * 6);
+          pen.fillStyle = `rgba(239,127,134,${Math.min(1, fade * 1.8)})`;
+          pen.beginPath();
+          pen.moveTo(b.x, b.y + r);
+          pen.bezierCurveTo(b.x - r * 2.4, b.y - r * 0.6, b.x - r * 0.9, b.y - r * 1.9, b.x, b.y - r * 0.6);
+          pen.bezierCurveTo(b.x + r * 0.9, b.y - r * 1.9, b.x + r * 2.4, b.y - r * 0.6, b.x, b.y + r);
+          pen.fill();
         } else {
           pen.fillStyle = b.kind === "fog" ? `rgba(238,248,252,${0.5 * fade})` : `rgba(240,226,190,${0.7 * fade})`;
           pen.beginPath();

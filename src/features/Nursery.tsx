@@ -3,7 +3,6 @@ import {
   rescueIds,
   catalog,
   statusNames,
-  milestones,
   type RedList,
   type Species,
 } from "../domain/catalog";
@@ -14,6 +13,13 @@ import PocketPlant, { CrownBadge } from "./PocketPlant";
 import type { Phase } from "../app/daylight";
 
 const filters = ["all", "EW", "CR", "EN", "VU"] as const;
+
+/** Long German names may only break between their parts. */
+const breakable = (name: string) =>
+  name.replace(
+    /(Riesen|Urwelt|Goldkugel|Brasilia|Chile|Venusfliegen|Kannen|Flaschen|Seychellen|Adlerholz|Drachenblut|Palm)(?=[a-z])/g,
+    "$1\u00ad",
+  ).replace("mammutbaum", "mammut\u00adbaum").replace("Goldkugel", "Gold\u00adkugel").replace("fliegen", "\u00adfliegen");
 
 export function StatusBadge({ status }: { status: RedList }) {
   const { p } = useText();
@@ -61,9 +67,7 @@ export default function Nursery({
         </p>
         <h1 className="plantTitle">{t("Choose a plant to rescue")}</h1>
         <p className="rescueLead">
-          {t(
-            "20 real species threatened with extinction. Care for yours, reach milestones and earn planting pledges for the real plant.",
-          )}
+          {p(["20 endangered species. Care for one, earn planting pledges.", "20 bedrohte Arten. Pflege eine, verdiene Pflanzzusagen."])}
         </p>
         <div className="seedCompanion">
           <PocketPlant
@@ -125,7 +129,7 @@ export default function Nursery({
               <span className="packetArt" aria-hidden="true">
                 <CrownBadge species={id} />
               </span>
-              <b>{p(catalog[id].name)}</b>
+              <b>{breakable(p(catalog[id].name))}</b>
               <StatusBadge status={catalog[id].status!} />
               {id === species && (
                 <span className="packetCheck" aria-hidden="true">
@@ -144,15 +148,7 @@ export default function Nursery({
             <StatusBadge status={variety.status!} />
             {p(statusNames[variety.status!])} · {p(variety.region!)}
           </p>
-          <p>
-            <b>{t("Threat")}:</b> {p(variety.threat!)}
-          </p>
-          <p>{p(variety.fact)}</p>
-          <p className="pledgeLine">
-            <Icon id="sprout" size={15} />
-            {t("Each care milestone earns a planting pledge")} ·{" "}
-            {milestones.map((m) => w(m)).join(" · ")}
-          </p>
+          <p>{p(variety.threat!)}</p>
           <small>
             {p(variety.difficulty)} · {variety.days} {t("game days")} ·{" "}
             <a href={variety.source} target="_blank" rel="noreferrer">

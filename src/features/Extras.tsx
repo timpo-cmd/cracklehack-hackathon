@@ -29,12 +29,6 @@ export function Herbarium({ onNewSeed }: { onNewSeed: () => void }) {
   const ready = save && stage(save.plant.growth) >= 4;
   return (
     <>
-      <p>
-        {p([
-          "Every species you grow to maturity is pressed into your herbarium. Then start the next rescue.",
-          "Jede Art, die du gross ziehst, kommt ins Herbarium. Danach startest du die nächste Rettung.",
-        ])}
-      </p>
       <div className="herbProgress">
         <b>
           {grown.size} / {rescueIds.length}
@@ -102,12 +96,6 @@ export function WorldMap() {
   const info = catalog[focus];
   return (
     <>
-      <p>
-        {p([
-          "Where your rescue species grow in the wild. Tap a pin.",
-          "Wo deine Rettungsarten wild wachsen. Tippe auf eine Nadel.",
-        ])}
-      </p>
       <svg className="worldMap" viewBox="0 14 360 136" role="img" aria-label={p(["World map", "Weltkarte"])}>
         <rect x="0" y="0" width="360" height="180" fill="#d7ebf2" />
         {land.map((poly, i) => (
